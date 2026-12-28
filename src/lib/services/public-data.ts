@@ -1,0 +1,190 @@
+import { unstable_cache } from "next/cache";
+import { createPublicSupabase } from "@/lib/supabase/server";
+import type { CaseCategory } from "@/lib/db/constants";
+
+export interface PublicSiteSettings {
+  companyName: string;
+  availabilityBadge: string;
+  workingHoursLabel: string;
+  calcomEventSlug: string;
+  bdtPerUsdRate: number;
+  email: string;
+  phone: string;
+  whatsappNumber: string;
+  whatsappTemplate: string;
+  showWhatsappWidget: boolean;
+  showLiveChatWidget: boolean;
+  chatOfflineMessage: string;
+  socialLinks: {
+    linkedin?: string;
+    github?: string;
+    instagram?: string;
+    x?: string;
+  };
+}
+
+export interface PublicService {
+  id: string;
+  slug: string;
+  title: string;
+  shortDesc: string;
+  fullDesc: string;
+  deliverables: string[];
+  stack: string[];
+  startingPriceUsd: number;
+  startingPriceBdt?: number;
+  minWeeks: number;
+  maxWeeks: number;
+  sortOrder: number;
+}
+
+export interface PublicCaseStudy {
+  id: string;
+  slug: string;
+  serviceId?: string;
+  title: string;
+  clientName?: string;
+  category: CaseCategory;
+  year: number;
+  headlineMetric?: string;
+  summary: string;
+  challenge: string;
+  solution: string;
+  impact: string;
+  stack: string[];
+  coverImageUrl?: string;
+  coverPreset?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  publishedAt?: string;
+}
+
+const DEFAULT_SETTINGS: PublicSiteSettings = {
+  companyName: "Softwave Solutions",
+  availabilityBadge: "Accepting Q1 2027 Projects",
+  workingHoursLabel: "Sun–Thu, 10 AM – 7 PM (GMT+6)",
+  calcomEventSlug: process.env.NEXT_PUBLIC_CALCOM_LINK || "softwave-solution/discovery-call",
+  bdtPerUsdRate: 120,
+  email: "hello@softwavesolution.com",
+  phone: "+8801700000000",
+  whatsappNumber: "8801700000000",
+  whatsappTemplate: "Hello Softwave Solutions! I would like to discuss a project.",
+  showWhatsappWidget: true,
+  showLiveChatWidget: true,
+  chatOfflineMessage:
+    "We are offline right now. Leave a message and our engineers will email you back.",
+  socialLinks: {
+    linkedin: "https://linkedin.com/company/softwavesolution",
+    github: "https://github.com/softwavesolution",
+    instagram: "https://instagram.com/softwavesolution",
+  },
+};
+
+export const getPublicSiteSettings = unstable_cache(
+  async (): Promise<PublicSiteSettings> => {
+    const supabase = createPublicSupabase();
+    if (!supabase) return DEFAULT_SETTINGS;
+    try {
+      const { data } = await supabase
+        .from("site_settings")
+        .select("*")
+        .eq("id", "global")
+        .maybeSingle();
+      if (!data) return DEFAULT_SETTINGS;
+      return {
+        companyName: data.company_name ?? DEFAULT_SETTINGS.companyName,
+        availabilityBadge: data.availability_badge ?? DEFAULT_SETTINGS.availabilityBadge,
+        workingHoursLabel: data.working_hours_label ?? DEFAULT_SETTINGS.workingHoursLabel,
+        calcomEventSlug: data.calcom_event_slug ?? DEFAULT_SETTINGS.calcomEventSlug,
+        bdtPerUsdRate: Number(data.bdt_per_usd_rate ?? 120),
+        email: data.email ?? DEFAULT_SETTINGS.email,
+        phone: data.phone ?? DEFAULT_SETTINGS.phone,
+        whatsappNumber: data.whatsapp_number ?? DEFAULT_SETTINGS.whatsappNumber,
+        whatsappTemplate: data.whatsapp_template ?? DEFAULT_SETTINGS.whatsappTemplate,
+        showWhatsappWidget: Boolean(data.show_whatsapp_widget),
+        showLiveChatWidget: Boolean(data.show_live_chat_widget),
+        chatOfflineMessage: data.chat_offline_message ?? DEFAULT_SETTINGS.chatOfflineMessage,
+        socialLinks: (data.social_links as PublicSiteSettings["socialLinks"]) ?? DEFAULT_SETTINGS.socialLinks,
+      };
+    } catch {
+      return DEFAULT_SETTINGS;
+    }
+  },
+  ["public-site-settings-supabase"],
+  { tags: ["site-settings"], revalidate: 300 }
+);
+
+export const getPublishedServices = unstable_cache(
+  async (): Promise<PublicService[]> => {
+    const supabase = createPublicSupabase();
+    if (!supabase) return [];
+    try {
+      const { data } = await supabase
+        .from("services")
+        .select("*")
+        .eq("is_published", true)
+        .is("archived_at", null)
+        .order("sort_order", { ascending: true });
+
+      if (!data) return [];
+      return data.map((d) => ({
+        id: d.id,
+        slug: d.slug,
+        title: d.title,
+        shortDesc: d.short_desc,
+        fullDesc: d.full_desc ?? "",
+        deliverables: d.deliverables ?? [],
+        stack: d.stack ?? [],
+        startingPriceUsd: Number(d.starting_price_usd ?? 0),
+        startingPriceBdt: d.starting_price_bdt != null ? Number(d.starting_price_bdt) : undefined,
+        minWeeks: Number(d.min_weeks ?? 4),
+        maxWeeks: Number(d.max_weeks ?? 8),
+        sortOrder: Number(d.sort_order ?? 0),
+      }));
+    } catch {
+      return [];
+    }
+  },
+  ["published-services-supabase"],
+  { tags: ["services"], revalidate: 300 }
+);
+
+export const getPublishedCaseStudies = unstable_cache(
+  async (): Promise<PublicCaseStudy[]> => {
+    const supabase = createPublicSupabase();
+    if (!supabase) return [];
+    try {
+      const { data } = await supabase
+        .from("case_studies")
+        .select("*")
+        .eq("status", "PUBLISHED")
+        .order("published_at", { ascending: false });
+
+      if (!data) return [];
+      return data.map((d) => ({
+        id: d.id,
+        slug: d.slug,
+        serviceId: d.service_id ?? undefined,
+        title: d.title,
+        clientName: d.client_name ?? undefined,
+        category: d.category as CaseCategory,
+        year: Number(d.year ?? 2026),
+        headlineMetric: d.headline_metric ?? undefined,
+        summary: d.summary,
+        challenge: d.challenge ?? "",
+        solution: d.solution ?? "",
+        impact: d.impact ?? "",
+        stack: d.stack ?? [],
+        coverImageUrl: d.cover_image_url ?? undefined,
+        coverPreset: d.cover_preset ?? "preset-navy",
+        seoTitle: d.seo_title ?? undefined,
+        seoDescription: d.seo_description ?? undefined,
+        publishedAt: d.published_at ?? undefined,
+      }));
+    } catch {
+      return [];
+    }
+  },
+  ["published-case-studies-supabase"],
+  { tags: ["case-studies"], revalidate: 300 }
+);

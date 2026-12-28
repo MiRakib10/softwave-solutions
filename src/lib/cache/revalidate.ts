@@ -1,0 +1,25 @@
+import { revalidatePath, revalidateTag } from "next/cache";
+
+export function revalidateSiteSettings(): void {
+  revalidateTag("site-settings");
+  revalidatePath("/");
+  revalidatePath("/book");
+}
+
+export function revalidateServices(slug?: string, oldSlug?: string): void {
+  revalidateTag("services");
+  if (slug) revalidateTag(`service:${slug}`);
+  if (oldSlug && oldSlug !== slug) revalidateTag(`service:${oldSlug}`);
+  revalidatePath("/");
+  revalidatePath("/services");
+  revalidatePath("/sitemap.xml");
+}
+
+export function revalidateCaseStudies(slug?: string, oldSlug?: string): void {
+  revalidateTag("case-studies");
+  if (slug) revalidateTag(`case-study:${slug}`);
+  if (oldSlug && oldSlug !== slug) revalidateTag(`case-study:${oldSlug}`);
+  revalidatePath("/");
+  revalidatePath("/work");
+  revalidatePath("/sitemap.xml");
+}
