@@ -218,7 +218,7 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
   const fullText = useMemo(() => blueprint.lines.join("\n"), [blueprint]);
   const totalChars = fullText.length;
 
-  // Live character-by-character code typing engine (finishes smoothly in ~2.1s within each 8s auto-cycle)
+  // Slow, cinematic character-by-character code typing (~4.2s across each 5s auto-cycle)
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
@@ -227,28 +227,28 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
     }
 
     setTypedChars(0);
-    const charsPerTick = Math.max(3, Math.ceil(totalChars / 86));
+    const tickMs = Math.max(14, Math.floor(4200 / Math.max(1, totalChars)));
     const interval = window.setInterval(() => {
       setTypedChars((prev) => {
         if (prev >= totalChars) {
           window.clearInterval(interval);
           return totalChars;
         }
-        return Math.min(totalChars, prev + charsPerTick);
+        return prev + 1;
       });
-    }, 24);
+    }, tickMs);
 
     return () => window.clearInterval(interval);
   }, [activeIdx, totalChars]);
 
-  // Automatic 8-second transition cycle for Headline + Live Code-to-Product section
+  // Automatic 5-second transition cycle for Headline + Live Code-to-Product section
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
     const timer = window.setTimeout(() => {
       setActiveIdx((prev) => (prev + 1) % BLUEPRINTS.length);
-    }, 8000);
+    }, 5000);
 
     return () => window.clearTimeout(timer);
   }, [activeIdx]);
@@ -376,7 +376,7 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
             className="mt-8"
           >
             <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] tracking-widest text-muted uppercase">
-              <span>Live Capabilities • Auto 8s</span>
+              <span>Live Capabilities • Auto 5s</span>
               <span className="text-[#C8FF3E]">AUTO-SYNC</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -412,7 +412,7 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
                       {isActive && (
                         <div
                           key={`pill-prog-${activeIdx}`}
-                          className="sw-progress-fill-8s h-full w-full bg-[#C8FF3E]"
+                          className="sw-progress-fill-5s h-full w-full bg-[#C8FF3E]"
                         />
                       )}
                     </div>
