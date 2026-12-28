@@ -1,27 +1,28 @@
-# PRD Analysis & Evolution Log
-## Softwave Solution — From v1.0 Draft → v1.1 MongoDB → v2.0 Live Supabase Build
+# PRD & Architecture Evolution Analysis — v2.1
+## Softwave Solutions — v1.0 Draft → v1.1 MongoDB → v2.0 Supabase → v2.1 Production Vercel
 
-> [!NOTE]
-> This document summarizes the architectural audit history across versions and records what was fixed in the live **v2.0 Supabase + Liko Obsidian/Lime** implementation.
+| Field | Details |
+| :--- | :--- |
+| **Version** | 2.1 (Live Production Verified on `https://softwave-solutions.vercel.app`) |
+| **Purpose** | Documents every architectural defect, UX bottleneck, and Vercel deployment pitfall caught and resolved through live production verification. |
 
 ---
 
-## 1. Key Audits & How v2.0 Resolved Them
+## 1. Major Issues Resolved (v1.0 → v2.1)
 
-| Audit Issue | Original Problem (v1.0 / v1.1) | How v2.0 Solved It |
+| Issue / Bottleneck | Impact | Final Resolution (v2.1) |
 | :--- | :--- | :--- |
-| **Premature Multi-Tenant SaaS** | Framed as a \$9–\$79/mo multi-tenant SaaS for software agencies. | Scoped strictly to Softwave Solution's own B2B website + internal workspace first. |
-| **Static String Time Slots & No DB** | `localStorage` single-file prototype with zero backend persistence. | Live **Supabase PostgreSQL 17** project (`softwave-solution`, `muximrqhwuahkpxootrf`) with 9 normalized tables and RLS. |
-| **Complex Auth & Extra Chat Infra** | Required Google OAuth console setup + separate Socket.IO Node host on Railway/Render. | Switched to **Supabase Auth manual email/password login** (`/admin/login`) and **Supabase Realtime** (Postgres Changes + Broadcast) — zero separate server to manage! |
-| **MongoDB Partial Index & Soft-Delete Friction** | MongoDB lacked FK constraints and forbade `$ne` in partial indexes. | PostgreSQL 17 natively supports foreign keys (`ON DELETE SET NULL / CASCADE`), `CHECK` constraints, and `CREATE UNIQUE INDEX ... WHERE status = 'CONFIRMED'`. |
-| **Supabase RLS Performance Trap** | Initial migration created two permissive `SELECT` policies on `services` and `case_studies` for `authenticated`. | Caught via Supabase `get_advisors(performance)` and consolidated via migration `consolidate_select_rls_policies` — **0 multiple-permissive-policy warnings**. |
-| **Navbar Clutter** | Public navbar exposed `Admin` and `USD / BDT` switcher. | Removed both from `Navbar.tsx`; kept clean editorial nav + Light/Dark toggle + `Book Appointment ↗` (Admin quietly linked in footer & `/admin/login`). |
-| **Poster Capability Coverage** | Original poster listed only 5 legacy capabilities (missing AI/ML). | Generated updated 2×4 poster (`cover-softwave.png`) adding **ML & Deep Learning**, **AI Solutions**, and **Agentic AI** in matching brand style. |
+| **Complex Auth & Separate Chat Server (v1.1)** | Required Google OAuth setup + standalone Socket.IO host. | Replaced with **Supabase Auth manual email/password** (`/admin/login`) and **Supabase Realtime** (`postgres_changes` + Broadcast). |
+| **Navbar Clutter** | Public navbar exposed `Admin` and `USD / BDT` controls. | Removed both from `Navbar.tsx`; added a **slow 1.25s radial Light/Dark theme sweep** (`startViewTransition` + fallback). |
+| **Vercel Client Login & CSRF Failures** | Browser-only login masked missing env vars as `"Could not reach authentication service"`, `router.push` raced auth cookies, and CSRF rejected `.vercel.app` hosts. | Added server-side **`POST /api/admin/login`** with merged in-memory cookie jar, hard `window.location.assign("/admin")`, runtime env diagnostics, and dynamic Vercel host matching in `csrf.ts`. |
+| **Admin Panel Latency (~1.5s–2.2s/click)** | Default Vercel `iad1` (US East) ↔ Supabase `ap-southeast-1` (~220ms RTT) × 5 sequential auth/data hops + client-side Leads fetch. | Pinned Vercel Functions to **`sin1` (Singapore)** in `vercel.json`, wrapped `getCurrentAdmin()` in React `cache()`, trimmed middleware to `getSession()` on `/admin/*` only, preloaded Leads via SSR, added `admin/loading.tsx` skeleton, and added optimistic `0ms` UI toggles. |
+| **Static White Admin CMS Tables & No Photo Upload** | `/admin/work`, `/admin/services`, `/admin/settings` were read-only white tables with Mongoose-era API routes and no image uploader. | Created Supabase Storage bucket **`portfolio-media`** with admin RLS, migrated Work/Services/Settings/Notes APIs to Supabase, and redesigned the entire Admin Panel in dark Obsidian/Lime with drag-and-drop cover uploads + `⌘K` Command Palette. |
+| **Multiple Permissive RLS Policies** | Supabase Performance Advisor flagged duplicate `SELECT` policies on `services` and `case_studies`. | Consolidated into single per-role policies (`anon` vs `authenticated`) via migration `consolidate_select_rls_policies`. |
 
 ---
 
-## 2. Remaining Production Hardening Checklist (Before Public Domain Cutover)
-1. **Enable Leaked Password Protection** in Supabase Dashboard → Authentication → Settings (flagged as `WARN` by `get_advisors(security)`).
-2. **Rotate default admin password** (`admin@softwavesolution.com`) before deploying to production.
-3. **Configure production secrets** in Vercel: `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `UPSTASH_REDIS_REST_*`, `CONFIRMATION_TOKEN_SECRET`, and `NEXT_PUBLIC_SITE_URL`.
-4. **Add inline CRUD modals** inside `/admin/work`, `/admin/services`, and `/admin/settings` (Milestone 2) + Supabase Storage bucket for case study cover uploads.
+## 2. Production Hardening Checklist (Remaining Optional Items)
+1. **Rotate Default Seeded Admin Password:** Change the password for `admin@softwavesolution.com` inside Supabase Dashboard → Authentication → Users.
+2. **Enable Leaked Password Protection:** Toggle on in Supabase Dashboard → Authentication → Settings (resolves the 1 optional Supabase Security Advisor warning).
+3. **Production Abuse Protection & Emails:** Add production `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `UPSTASH_REDIS_REST_*`, and `RESEND_API_KEY` in Vercel Environment Variables when scaling public traffic.
+4. **Legacy File Cleanup (Optional):** Earlier v1.1 Mongoose/Socket.IO prototype files (`src/lib/db/models/*`, `apps/chat-server/*`) are unused by the live runtime and can be deleted whenever convenient.

@@ -1,53 +1,56 @@
-# AGENT.md — Universal Instructions for All AI Agents (v2.0)
-## Softwave Solution — Next.js 15 + Supabase + Obsidian/Cyber-Lime Liko Studio
+# Agent Engineering Guide — Softwave Solutions (v2.1)
 
-> **Purpose:** Universal operating rules for every AI coding agent working in this repository. Read this before editing code or running database changes.
-
----
-
-## 1. Project Identity & Specs (`document/`)
-- **Live Stack:** Next.js 15 (App Router), TypeScript (strict), Tailwind CSS v4, **Supabase** (`@supabase/supabase-js`, `@supabase/ssr` — Postgres 17, Auth Email/Password, Realtime, RLS), Zod, `react-markdown` + `rehype-sanitize`, Resend, Upstash Redis, Cloudflare Turnstile.
-- **Live Supabase Project:** `softwave-solution` (`muximrqhwuahkpxootrf`, `ap-southeast-1`). **Never touch other projects in the user's Supabase org (such as `realtor-minhaz`).**
-- **Spec Precedence (inside `document/`):**
-  1. `document/prd.md` (v2.0 — Product requirements & UI rules)
-  2. `document/architecture.md` (v2.0 — System topology, ADRs, CSP, caching)
-  3. `document/database.md` (v2.0 — PostgreSQL 17 tables, indexes, RLS policies)
-  4. `document/api-spec.md` (v2.0 — REST endpoints & Supabase Realtime protocol)
-  5. `document/dfd.md` (v2.0 — Data flows & boundaries)
-  6. `document/prompt.md` (v2.0 — Complete build prompt)
+Follow these non-negotiable rules whenever editing, debugging, or deploying this repository.
 
 ---
 
-## 2. Hard Technical & Security Invariants (Never Violate)
-
-### A. Supabase & PostgreSQL Best Practices
-- **RLS on every `public` table:** Never create a table in `public` without `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`.
-- **No `auth.role()` or `user_metadata` in RLS:** Always use explicit `TO anon` / `TO authenticated` clauses and `private.has_admin_role(array[...])` (which checks `public.admin_users` with `(SELECT auth.uid())` inside the non-exposed `private` schema).
-- **No multiple permissive policies** for the same role + action (consolidate `SELECT` policies for `authenticated`).
-- **Every `UPDATE` policy requires both `USING` and `WITH CHECK`** (plus a matching `SELECT` policy).
-- **Never expose `service_role` in browser code or `NEXT_PUBLIC_*` vars:** Frontend and SSR use `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`).
-- **Run `get_advisors` (`security` + `performance`)** after any schema or RLS change.
-
-### B. Auth, RBAC, CSRF & Input Safety
-- **Manual Email/Password Admin Login:** `/admin/login` uses `supabase.auth.signInWithPassword()`. `src/middleware.ts` refreshes SSR session cookies on `/admin/*` and `/api/admin/*`.
-- **Server-side RBAC:** Every `/admin/*` page calls `requireAdminPage([...])` and every `/api/admin/*` route calls `requireAdminApi(req, [...])` (which validates CSRF `Origin`, active `admin_users` row, role, and rate limit).
-- **Strict Zod validation (`.strict()`)** on every API route; standard error envelope (`src/lib/security/errors.ts`) with `Cache-Control: no-store`.
-- **XSS & CSV Safety:** Render Markdown strictly via `SafeMarkdown` (`react-markdown` + `rehype-sanitize`); escape CSV cells starting with `=`, `+`, `-`, `@`, `\t`, `\r` via `sanitizeCsvCell()`.
-- **No PII in logs or `/book/confirmed/[code]`:** Verify confirmation tokens with `crypto.timingSafeEqual`.
-
-### C. UI & Brand Rules
-- **Theme:** Obsidian (`#0A0A0C`) + Charcoal (`#111115`) + Off-white (`#F4F4F0`) + Cyber-Lime (`#C8FF3E`) default dark mode with working Light/Dark toggle (`html.dark` / `html.light`). Fonts: `Space Grotesk`, `Inter`, `JetBrains Mono`.
-- **Navbar Rule:** Keep the public navbar (`src/components/public/Navbar.tsx`) clean—**do NOT add an Admin link or USD/BDT currency switcher to the navbar**. Admin login stays quietly linked in the footer and at `/admin/login`.
-- **Brand Assets:** Use `public/images/logo-name.png` for brand marks and `public/images/cover-softwave.png` (2×4 grid including **ML & Deep Learning**, **AI Solutions**, and **Agentic AI**) with `aspect-[16/9]` + `object-contain` so nothing is cropped.
+## 1. Live Infrastructure & Scope
+- **Production URL:** `https://softwave-solutions.vercel.app` (Vercel region **`sin1`** via `vercel.json`)
+- **GitHub Repository:** `https://github.com/MiRakib10/softwave-solutions` (`origin` on branch `main`; auto-deploys to Vercel Production)
+- **Supabase Project:** `softwave-solution` (`muximrqhwuahkpxootrf`, region `ap-southeast-1`, PostgreSQL 17)
+- **Strict Project Isolation:** **NEVER** inspect, migrate, or modify any other project in the user's Supabase or Vercel organizations (such as `realtor-minhaz`).
 
 ---
 
-## 3. Verification Gate (Run Before Finishing Any Task)
+## 2. UI, Brand & Motion Invariants
+- **Brand Name:** Always **`Softwave Solutions`** (plural) across UI, metadata, and `public.site_settings`.
+- **Clean Public Navbar (`src/components/public/Navbar.tsx`):** **NEVER** add an Admin link or USD/BDT currency switcher to the public navbar. Keep the slow **1.25s** radial Light/Dark theme toggle (`startViewTransition` + `.theme-transitioning` fallback).
+- **Hero & Poster Timing (`src/components/public/SoftwaveHeroStage.tsx`):**
+  - Both Live Capabilities (Headline + Live Code-to-Product) and the Poster spotlights auto-transition on a **5-second (`5000ms`)** cycle with slow 1-character code typing (~4.2s).
+  - Preserve `public/images/logo-name.png` and the updated 2×4 `public/images/cover-softwave.png` (including ML & Deep Learning, AI Solutions, Agentic AI).
+- **Admin Theme Consistency:** Keep all `/admin/*` views in the unified dark Obsidian (`#0A0A0C`) + Charcoal (`#111115`) + Cyber-Lime (`#C8FF3E`) executive design system (no unstyled white tables).
 
+---
+
+## 3. Supabase, Auth & Storage Security Rules
+- **No `service_role` in Browser:** Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) may be exposed to the browser; never commit `.env.local`.
+- **Server-Side Admin Login:** Keep manual authentication routed through `POST /api/admin/login` (runtime env resolution, merged cookie jar for immediate `admin_users` check, `Set-Cookie` on response, `window.location.assign("/admin")`).
+- **RLS Discipline:**
+  - Keep RLS enabled on all 9 `public` tables and `storage.objects` (`portfolio-media`).
+  - Never use deprecated `auth.role()` or editable `user_metadata` in RLS policies; use `TO anon` / `TO authenticated`, `(SELECT auth.uid())`, and `private.has_admin_role(text[])`.
+  - Keep `SELECT` policies consolidated (no duplicate permissive policies per role/table).
+- **Storage Uploads (`portfolio-media`):** Allow only `PNG`, `JPEG`, `WebP`, `AVIF` (`<= 5 MB`); reject `.svg`; delete replaced/deleted `cover_object_key` objects automatically.
+- **CSRF Origin Matching (`src/lib/security/csrf.ts`):** Always allow same-origin requests matching `x-forwarded-host`, `host`, `req.nextUrl.origin`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, and `NEXT_PUBLIC_SITE_URL`.
+
+---
+
+## 4. Performance Rules (Admin & Public)
+- Keep `vercel.json` pinned to `["sin1"]` so Vercel Functions stay co-located with Supabase `ap-southeast-1`.
+- Keep `getCurrentAdmin()` wrapped in React `cache()` in `src/lib/auth/rbac.ts`.
+- Keep `src/middleware.ts` lightweight (skip `/admin/login` & `/api/*`; only refresh via `getSession()` when an `sb-*` cookie is present).
+- Server-preload data in Admin pages (e.g. `src/app/admin/leads/page.tsx`) and preserve optimistic UI updates + `src/app/admin/loading.tsx`.
+- Every CMS write (`/api/admin/work`, `/api/admin/services`, `/api/admin/settings/site`) must call both tag revalidation and `revalidatePath("/")`.
+
+---
+
+## 5. Verification Before Every Push
+Run and confirm all checks pass before pushing to `main`:
 ```bash
 npx tsc --noEmit
 npm test
 npm run build
 ```
-
-Never claim a check passed unless you ran it and observed exit code `0`. Never commit `.env.local` or secrets.
+After pushing to `MiRakib10/softwave-solutions`, verify live production health:
+```bash
+curl -sS https://softwave-solutions.vercel.app/api/health
+```

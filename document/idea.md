@@ -1,31 +1,38 @@
-# Softwave Solution — Digital Engineering & AI Studio (Vision v2.0)
+# Softwave Solutions — Product Idea & Vision (v2.1)
 
-> **This file is the vision summary only.** Requirements live in [prd.md](./prd.md). Technical architecture lives in [architecture.md](./architecture.md), database schema in [database.md](./database.md), and API contracts in [api-spec.md](./api-spec.md).
+## 1. Core Concept
+**Softwave Solutions** is a full-cycle Digital Engineering & AI Studio website paired with a high-speed **Supabase-backed Executive Admin Workspace (`SOFTWAVE • OS`)** and **Supabase Realtime Live Chat**, deployed live on **Vercel (`sin1` Singapore edge)** at `https://softwave-solutions.vercel.app`.
 
-## 1. What We're Building
-A high-contrast, dark-first editorial agency website and internal **Softwave OS** workspace powered by **Next.js (App Router) + Supabase (PostgreSQL, Auth, Realtime)**—built specifically for Softwave Solution's own B2B growth first.
+Instead of a static brochure or fragile local-only demo, the platform combines:
+1. **High-Contrast Editorial Agency Flagship (Liko-Inspired Obsidian & Cyber-Lime):** Deep obsidian (`#0A0A0C`), charcoal (`#111115`), off-white (`#F4F4F0`), and electric cyber-lime (`#C8FF3E`) with a **slow 1.25-second cinematic radial Light/Dark theme sweep** triggered from the navbar.
+2. **Signature Software-Company Creative Motion:**
+   - **Flowing "Softwave" Signal Wave Canvas** responding gently to the visitor's pointer.
+   - **Live Code-to-Product Hero Stage** typing syntax-highlighted code character-by-character over ~4.2s per 5s cycle, pulsing energy beams into 3 live-igniting architecture & UI blocks across *Web & SaaS*, *Agentic AI*, *ML & Deep Learning*, and *Mobile & Cloud*.
+   - **Living 2×4 Capabilities Poster** (`public/images/cover-softwave.png`) with synchronized glowing icon spotlight frames, 3D mouse perspective tilt, and a live 5s auto-rotating HUD.
+   - **Interactive Custom Cursor** with spring-lagged outer ring, morphing labels (`BOOK`, `WORK`, `CODE`, `EXPLORE`, `VIEW`, `THEME`), and click ripples.
+3. **Full-Cycle Capabilities (with Dedicated AI/ML Focus):**
+   - Web & SaaS Platforms
+   - Mobile App Development (Android & Cross-Platform)
+   - **ML & Deep Learning** (Computer Vision, NLP, Quantized Edge Models)
+   - **AI Solutions & Agentic AI** (Multi-Agent Workflows, RAG, Autonomous Tool Execution)
+   - Backend, APIs, Cloud, CI/CD & SLA Maintenance
+4. **Fast Executive Admin Panel (`SOFTWAVE • OS` at `/admin`):**
+   - Clean manual email & password authentication via server-side `POST /api/admin/login` (intentionally kept out of the public navbar; quietly linked in the footer).
+   - **Visual "Our Work & Pics" CMS** with direct drag-and-drop cover image uploads to **Supabase Storage (`portfolio-media`)**, instant live publishing, and 1-click shareable link copy.
+   - **Leads CRM** (server-preloaded Table + Kanban, optimistic stage switching, internal notes timeline, CSV export, WhatsApp follow-up), **Realtime Live Chat Inbox** (1-click Convert to Lead), **Services CMS**, **Site Settings**, and a **`⌘K` Command Palette**.
 
-Visual direction: **Liko-inspired Obsidian (`#0A0A0C`) + Charcoal (`#111115`) + Cyber-Lime (`#C8FF3E`)** aesthetic with a built-in Light/Dark theme toggle, `Space Grotesk` + `Inter` + `JetBrains Mono` typography, and Softwave's custom logo (`logo-name.png`) and 8-capability poster (`cover-softwave.png` featuring **ML & Deep Learning**, **AI Solutions**, and **Agentic AI**).
+## 2. Design & UX Principles
+- **Clean Public Navbar:** Sticky glassmorphic `72px` bar with brand logo + `SOFTWAVE • SOLUTIONS` (cyber-lime dot), section links, **slow 1.25s radial Light/Dark toggle**, and `Book Appointment ↗` CTA. **No Admin button and no USD/BDT switcher in the navbar.**
+- **Low-Latency Architecture:** Vercel Functions pinned to **`sin1` (Singapore)**—co-located with Supabase **`ap-southeast-1`**—paired with React `cache()` auth deduplication, instant loading skeletons, and optimistic UI updates.
+- **Interactive + SEO Dual Access:** Homepage visitors inspect Services & Case Studies in fast modals while search engines index dedicated `/services/[slug]` and `/work/[slug]` pages with JSON-LD and dynamic OG images.
 
-## 2. Who It's For
-- **International B2B buyers** (US/EU/UK/APAC): want senior engineering credibility, transparent project scoping, interactive case studies, and direct consultation scheduling.
-- **Regional buyers** (Bangladesh, South Asia, MENA): value fast WhatsApp and live real-time chat responsiveness alongside structured discovery calls.
-
-## 3. Core Value
-- **High-Contrast Editorial Showcase + SEO:** Single-page smooth-scrolling experience (`#services`, `#about`, `#work`, `#book`, `#contact`) with interactive detail modals **plus** dedicated indexable SEO routes (`/services/[slug]`, `/work/[slug]`, dynamic OG images, `sitemap.xml`).
-- **Live Supabase Booking & CRM:** Visitors pick a date, meeting mode, and BST time slot directly on `#book`, saving straight into Supabase `public.leads` with a `SW-XXXXXX` tracking code.
-- **Manual Admin Auth & Workspace:** Clean manual email/password sign-in via Supabase Auth at `/admin/login` (intentionally kept out of the public navbar; linked quietly in the footer).
-- **Zero-Infra Real-Time Live Chat:** Powered natively by **Supabase Realtime** (Postgres Changes + Broadcast) with an `/admin/chat` inbox and 1-click **Convert to Lead** (`LIVE_CHAT`).
-
-## 4. Capabilities at a Glance
-| Area | Public Website | Admin Workspace (`/admin`) |
-| :--- | :--- | :--- |
-| **Brand & UI** | Obsidian/Cyber-Lime Liko theme, Light/Dark toggle, clean navbar (no Admin or currency clutter), AI/ML/Agentic AI poster, lime marquee | Matching dark Obsidian + Cyber-Lime Softwave OS sidebar |
-| **Content** | Interactive Service modals + `/services/[slug]`, 3 Engagement Models, Filterable Case Studies + `/work/[slug]` | Live Supabase Case Studies & Services CMS |
-| **Conversion** | Inline `#book` scheduler (date, mode, time-slot pills), WhatsApp pill, Supabase Realtime Live Chat drawer | Leads CRM (Table + Kanban, search, stage updates, CSV export), `/admin/chat` live inbox + Convert to Lead |
-| **Access** | Public | Manual email/password Supabase Auth (`OWNER`, `ADMIN`, `EDITOR`) + Row-Level Security (RLS) |
-
-## 5. Roadmap
-1. **Live Foundation (Completed):** Supabase project `softwave-solution` (`ap-southeast-1`), Postgres 17 schema + RLS + Realtime, Liko Obsidian/Lime public site, interactive modals, live `#book` intake, manual `/admin/login`, CRM dashboard, and Realtime chat inbox.
-2. **Next Polish (Milestone 2):** Inline CRUD edit modals inside `/admin/work`, `/admin/services`, and `/admin/settings`, Supabase Storage cover uploads, and Cal.com webhook sync.
-3. **Post-Validation (Milestone 3):** Proposals, client portal, and Stripe/SSLCommerz milestone invoicing once lead volume justifies it.
+## 3. Document Map
+- [prd.md](./prd.md) — Complete functional & non-functional requirements (v2.1)
+- [prd-analysis.md](./prd-analysis.md) — Evolution log & production hardening tracker
+- [architecture.md](./architecture.md) — Next.js 15 + Supabase + Vercel `sin1` architecture
+- [database.md](./database.md) — PostgreSQL 17 schema, RLS policies & `portfolio-media` Storage bucket
+- [api-spec.md](./api-spec.md) — REST API, Storage upload & Supabase Realtime contracts
+- [dfd.md](./dfd.md) — Data Flow Diagrams (Context, Level 1, Level 2)
+- [../requirement-validation.md](../requirement-validation.md) — Validation matrix & executed checks
+- [prompt.md](./prompt.md) — Master reproducible build prompt
+- [agent.md](./agent.md) — Coding agent guardrails & invariants

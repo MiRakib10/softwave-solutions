@@ -1,11 +1,10 @@
-# Data Flow Diagram (DFD) Specification — v2.0
-## Softwave Solution — Next.js + Supabase (PostgreSQL, Auth, Realtime)
+# Data Flow Diagrams (DFD) — v2.1
+## Softwave Solutions — Supabase PostgreSQL 17, Storage & Realtime Architecture
 
 | Field | Details |
 | :--- | :--- |
-| **Version** | 2.0 (Live Supabase Architecture — supersedes v1.1 MongoDB/Socket.IO draft) |
-| **Supabase Project** | `softwave-solution` (`muximrqhwuahkpxootrf`, Postgres 17 + RLS + Realtime) |
-| **Related Docs** | [idea.md](./idea.md) · [prd.md](./prd.md) · [architecture.md](./architecture.md) · [database.md](./database.md) · [api-spec.md](./api-spec.md) |
+| **Version** | 2.1 (Live Production Architecture — Vercel `sin1` + Supabase `ap-southeast-1`) |
+| **Coverage** | Context Diagram, Level 1 DFD, Level 2 DFD (Admin Work & Photo Upload + Booking + Realtime Chat), Data Store Table, Data Flow Table |
 
 ---
 
@@ -13,154 +12,124 @@
 
 ```mermaid
 flowchart LR
-    E1["E1: Public Visitor / Prospect"]
-    E2["E2: Internal Admin (OWNER / ADMIN / EDITOR)"]
-    E3["E3: Resend Email Service"]
-    E4["E4: Cloudflare Turnstile"]
-    E5["E5: Cal.com (Optional)"]
+  Visitor(["Public Visitor"])
+  Admin(["Admin User<br/>OWNER / ADMIN / EDITOR"])
+  System[["Softwave Solutions Platform<br/>Next.js 15 (Vercel sin1)<br/>+ Supabase (ap-southeast-1)"]]
+  Email(["Resend Email API"])
+  Turnstile(["Cloudflare Turnstile"])
 
-    P0(("0.0<br/>Softwave Solution<br/>Next.js + Supabase"))
-
-    E1 -- "F01: Page & Modal Requests<br/>F03: #book Intake Submission<br/>F05: Live Chat Session & Messages" --> P0
-    P0 -- "F02: Obsidian/Lime Public Pages & SEO<br/>F04: SW-XXXXXX Confirmation<br/>F06: Realtime Admin Chat Replies" --> E1
-
-    E2 -- "F07: Manual Email + Password Login<br/>F09: CRM, Chat Reply & Convert Requests" --> P0
-    P0 -- "F08: Supabase Auth Session Cookie<br/>F10: KPIs, Leads, CSV & Realtime Chat Feed" --> E2
-
-    P0 -- "F11: Transactional Receipt & Admin Alerts" --> E3
-    E3 -- "F12: Email Delivery Result" --> P0
-
-    P0 -- "F13: Turnstile Verify Request" --> E4
-    E4 -- "F14: Bot Pass / Fail" --> P0
-
-    E5 -- "F15: Optional Booking Webhook" --> P0
-    P0 -- "F16: Webhook ACK" --> E5
+  Visitor -->|"Browse, Booking (#book), Live Chat"| System
+  System -->|"Pages, Modals, CDN Photos, Confirmation, Chat Replies"| Visitor
+  Admin -->|"Manual Login, Upload Cover Pics, CMS Edits, CRM Notes, Chat Replies"| System
+  System -->|"Executive Dashboard, Leads, Realtime Inbox, CSV Export"| Admin
+  System -->|"Bot Verification"| Turnstile
+  System -->|"Receipts & Alerts"| Email
 ```
 
 ---
 
-## 2. Level 1 DFD
+## 2. Level 1 Data Flow Diagram
+
+```mermaid
+flowchart TB
+  Visitor(["Public Visitor"])
+  Admin(["Admin User"])
+
+  P1(("1.0<br/>Public Site &<br/>ISR Delivery"))
+  P2(("2.0<br/>Booking & Lead<br/>Intake"))
+  P3(("3.0<br/>Realtime<br/>Live Chat"))
+  P4(("4.0<br/>Server-Side<br/>Admin Auth"))
+  P5(("5.0<br/>Leads CRM &<br/>Notes Engine"))
+  P6(("6.0<br/>Work, Pics &<br/>Services CMS"))
+
+  D1[("D1: site_settings")]
+  D2[("D2: services")]
+  D3[("D3: case_studies")]
+  D4[("D4: leads")]
+  D5[("D5: meetings")]
+  D6[("D6: lead_activities")]
+  D7[("D7: chat_conversations")]
+  D8[("D8: chat_messages")]
+  D9[("D9: auth.users &<br/>admin_users")]
+  D10[("D10: Storage<br/>portfolio-media")]
+
+  Visitor -->|"GET /, /work, /services"| P1
+  D1 & D2 & D3 & D10 -->|"Published content & CDN cover photos"| P1
+  P1 -->|"Rendered pages + Modals"| Visitor
+
+  Visitor -->|"POST /api/intake"| P2
+  P2 -->|"Insert SW-XXXXXX lead"| D4
+  P2 -->|"Log CREATED activity"| D6
+
+  Visitor <-->|"POST /api/chat/* + WSS Broadcast"| P3
+  Admin <-->|"WSS postgres_changes + Replies"| P3
+  P3 <--> D7 & D8
+  P3 -->|"1-Click Convert to Lead"| D4
+
+  Admin -->|"POST /api/admin/login"| P4
+  P4 <-->|"signInWithPassword + active role check"| D9
+
+  Admin -->|"Stage pills, Notes, CSV Export"| P5
+  P5 <--> D4 & D5 & D6
+
+  Admin -->|"Upload Pic + Add/Edit/Delete Work, Services, Settings"| P6
+  P6 <-->|"5 MB image upload & orphan cleanup"| D10
+  P6 <--> D1 & D2 & D3
+```
+
+---
+
+## 3. Level 2 DFD — Admin Work CMS & Cover Picture Upload (Process 6.0)
 
 ```mermaid
 flowchart LR
-    E1["E1: Public Visitor"]
-    E2["E2: Internal Admin"]
-    E3["E3: Resend"]
-    E4["E4: Turnstile"]
-    E5["E5: Cal.com"]
+  Admin(["Admin<br/>OWNER / ADMIN / EDITOR"])
+  P61(("6.1<br/>CSRF + RBAC<br/>& MIME Guard"))
+  P62(("6.2<br/>Upload to<br/>Supabase Storage"))
+  P63(("6.3<br/>Upsert Case Study<br/>& Clean Old Pic"))
+  P64(("6.4<br/>ISR Tag & Path<br/>Revalidation"))
 
-    P1("P1: Public Editorial Delivery & SEO (ISR)")
-    P2("P2: Consultation Intake & Anti-Abuse (/api/intake)")
-    P3("P3: Manual Admin Auth & RLS Gate (Supabase Auth)")
-    P4("P4: Leads CRM, CMS & CSV Export (/admin)")
-    P5("P5: Supabase Realtime Live Chat Engine")
+  D10[("D10: Storage<br/>portfolio-media")]
+  D3[("D3: case_studies")]
+  Cache[("Next.js ISR Cache<br/>/, /work, /work/[slug]")]
 
-    D1[("D1: auth.users & admin_users")]
-    D2[("D2: site_settings")]
-    D3[("D3: services")]
-    D4[("D4: case_studies")]
-    D5[("D5: leads, meetings & lead_activities")]
-    D6[("D6: chat_conversations & chat_messages")]
-    D7[("D7: Upstash Redis Rate Limits")]
-    D8[("D8: Vercel ISR Cache")]
-
-    E1 -- "F01" --> P1
-    P1 -- "F02" --> E1
-    D2 -- "R" --> P1
-    D3 -- "R" --> P1
-    D4 -- "R" --> P1
-    P1 <-- "R/W" --> D8
-
-    E1 -- "F03" --> P2
-    P2 -- "F04" --> E1
-    P2 -- "F13" --> E4
-    E4 -- "F14" --> P2
-    P2 -- "F11" --> E3
-    E3 -- "F12" --> P2
-    E5 -- "F15" --> P2
-    P2 -- "F16" --> E5
-    D2 -- "R (FX Rate)" --> P2
-    P2 <-- "R/W" --> D7
-    P2 -- "W (RLS Insert)" --> D5
-
-    E2 -- "F07" --> P3
-    P3 -- "F08" --> E2
-    E2 -- "F09" --> P3
-    P3 <-- "R/W" --> D1
-    P3 -- "F17: Verified Admin Session" --> P4
-    P3 -- "F18: Verified Admin Session" --> P5
-
-    P4 -- "F10" --> E2
-    P4 <-- "R/W (RLS)" --> D2
-    P4 <-- "R/W (RLS)" --> D3
-    P4 <-- "R/W (RLS)" --> D4
-    P4 <-- "R/W (RLS)" --> D5
-    P4 -- "Invalidate Tags" --> D8
-
-    E1 -- "F05" --> P5
-    P5 -- "F06" --> E1
-    P5 -- "F10 (Realtime Feed)" --> E2
-    P5 <-- "R/W" --> D7
-    P5 <-- "R/W (RLS + Realtime)" --> D6
-    P5 -- "W (Convert to Lead)" --> D5
+  Admin -->|"1. Drag/Drop PNG/JPG/WebP/AVIF (<=5MB)"| P61
+  P61 -->|"2. Validated Buffer"| P62
+  P62 -->|"3. RLS-authorized INSERT"| D10
+  D10 -->|"4. Public CDN URL + objectKey"| Admin
+  Admin -->|"5. POST/PATCH /api/admin/work"| P63
+  P63 -->|"6. Write case_studies row"| D3
+  P63 -->|"7. Delete replaced/deleted objectKey"| D10
+  P63 -->|"8. Trigger revalidation"| P64
+  P64 -->|"9. Purge stale pages"| Cache
 ```
 
 ---
 
-## 3. Level 2 DFD — `P5` (Supabase Realtime Live Chat & Lead Conversion)
+## 4. Data Store Table
 
-```mermaid
-flowchart LR
-    E1["E1: Public Visitor"]
-    E2["E2: Internal Admin"]
-    E4["E4: Turnstile"]
-    P3["P3: Supabase Auth Gate"]
-
-    P51("P5.1: Chat Session Gate (/api/chat/sessions)")
-    P52("P5.2: Realtime Relay (Broadcast + Postgres Changes)")
-    P53("P5.3: Admin Reply & 1-Click Convert to Lead")
-
-    D5[("D5: leads & lead_activities")]
-    D6[("D6: chat_conversations & chat_messages")]
-    D7[("D7: Upstash Redis")]
-
-    E1 -- "F05a: Start Chat + Turnstile" --> P51
-    P51 -- "F13" --> E4
-    E4 -- "F14" --> P51
-    P51 <-- "R/W (5/hr/IP)" --> D7
-    P51 -- "W (OPEN conv + init msg)" --> D6
-    P51 -- "F06a: conversationId" --> E1
-
-    E1 -- "F05b: Visitor Msg Insert (RLS anon)" --> P52
-    P52 <-- "W + postgres_changes" --> D6
-    P52 -- "F10a: Live Inbox Push" --> E2
-    P52 -- "F06b: Broadcast chat:{id}" --> E1
-
-    P3 -- "F18: Verified OWNER/ADMIN" --> P53
-    P53 -- "W (Admin Reply)" --> D6
-    P53 -- "Broadcast message:new" --> P52
-    P53 -- "W (LIVE_CHAT lead + NOTE)" --> D5
-    P53 -- "F10b: Reply / LeadDetail" --> E2
-```
+| Store ID | Backend Resource | Owner Process(es) | Access Control |
+| :--- | :--- | :--- | :--- |
+| **D1** | `public.site_settings` | P1, P6 | Public `SELECT`; `OWNER`/`ADMIN` `UPDATE` |
+| **D2** | `public.services` | P1, P6 | Public `SELECT` published; Admin full CRUD |
+| **D3** | `public.case_studies` | P1, P6 | Public `SELECT` published; Admin full CRUD |
+| **D4** | `public.leads` | P2, P3, P5 | Anon `INSERT` (with consent); `OWNER`/`ADMIN` full CRM |
+| **D5** | `public.meetings` | P2, P5 | `OWNER`/`ADMIN` only; partial unique `CONFIRMED` start |
+| **D6** | `public.lead_activities` | P2, P5 | `OWNER`/`ADMIN` audit & notes timeline |
+| **D7** | `public.chat_conversations` | P3 | Scoped visitor session; `OWNER`/`ADMIN` Realtime |
+| **D8** | `public.chat_messages` | P3 | Scoped visitor session; `OWNER`/`ADMIN` Realtime |
+| **D9** | `auth.users` + `public.admin_users` | P4 | Server-side `POST /api/admin/login` + `private.has_admin_role` |
+| **D10** | `storage.objects` (`portfolio-media`) | P1, P6 | Public CDN `SELECT`; `OWNER`/`ADMIN`/`EDITOR` write/delete |
 
 ---
 
-## 4. Data Dictionary & Store Summary
+## 5. Key Data Flows Summary
 
-| Store | Backing System | Access Control |
+| Flow | Source → Destination | Protocol / Payload |
 | :--- | :--- | :--- |
-| **D1** | Supabase `auth.users` + `public.admin_users` | Manual email/password login; `private.has_admin_role()` enforces active role |
-| **D2** | Supabase `public.site_settings` (`id = 'global'`) | Public `SELECT`; `OWNER`/`ADMIN` `UPDATE` |
-| **D3** | Supabase `public.services` | Consolidated `SELECT` (published for anon, all for admins); admin CRUD |
-| **D4** | Supabase `public.case_studies` | Consolidated `SELECT` (`PUBLISHED` for anon, all for admins); admin CRUD |
-| **D5** | Supabase `public.leads`, `meetings`, `lead_activities` | `anon` insert-only on `leads` (`source='WEBSITE'`); zero `anon` read; `OWNER`/`ADMIN` full CRM |
-| **D6** | Supabase `public.chat_conversations`, `chat_messages` | `anon` insert-only; Realtime publication enabled; `OWNER`/`ADMIN` read/reply/convert |
-| **D7** | Upstash Redis | Sliding-window IP & user rate limits |
-| **D8** | Vercel ISR Cache | Tag-keyed public cache (`site-settings`, `services`, `case-studies`) |
-
----
-
-## 5. Validation Summary
-- **Level 0 ↔ Level 1 External Flow Balance:** All external entities (`E1`–`E5`) and boundary flows (`F01`–`F16`) balance 1:1.
-- **Zero Entity-to-Entity / Store-to-Store Violations:** Every data store write is mediated by a numbered process and protected by PostgreSQL Row-Level Security (`public` schema RLS verified via Supabase `get_advisors`).
-- **Admin Gate Integrity:** Every admin read/write enters through `P3` (`src/middleware.ts` + `requireAdminPage()` / `requireAdminApi()`) backed by Supabase Auth cookies and RLS.
+| **F-01** | Browser → `POST /api/admin/login` → Supabase Auth & `admin_users` | HTTPS JSON `{ email, password }` → `Set-Cookie: sb-*-auth-token` |
+| **F-02** | Admin Work Modal → `POST /api/admin/uploads/work-image` → `portfolio-media` | `multipart/form-data` (<= 5 MB) → `{ url, objectKey }` |
+| **F-03** | Admin Work Modal → `POST/PATCH/DELETE /api/admin/work` → `case_studies` + `portfolio-media` | HTTPS JSON → row write + orphan Storage removal + ISR purge |
+| **F-04** | Visitor `#book` → `POST /api/intake` → `leads` & `lead_activities` | HTTPS JSON (Zod `.strict()`) → `201 { referenceCode }` |
+| **F-05** | Admin Lead Detail → `POST /api/admin/leads/[id]/notes` → `lead_activities` | HTTPS JSON `{ body }` → `201 { id, type: "NOTE", body }` |
+| **F-06** | Visitor ↔ Supabase Realtime ↔ `/admin/chat` | WSS `chat:<id>` Broadcast + `postgres_changes` |
