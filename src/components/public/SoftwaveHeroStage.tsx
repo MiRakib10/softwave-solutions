@@ -218,7 +218,7 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
   const fullText = useMemo(() => blueprint.lines.join("\n"), [blueprint]);
   const totalChars = fullText.length;
 
-  // Live character-by-character code typing engine (finishes smoothly in ~3s within each 15s auto-cycle)
+  // Live character-by-character code typing engine (finishes smoothly in ~2.1s within each 8s auto-cycle)
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
@@ -227,7 +227,7 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
     }
 
     setTypedChars(0);
-    const charsPerTick = Math.max(2, Math.ceil(totalChars / 120));
+    const charsPerTick = Math.max(3, Math.ceil(totalChars / 86));
     const interval = window.setInterval(() => {
       setTypedChars((prev) => {
         if (prev >= totalChars) {
@@ -241,14 +241,14 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
     return () => window.clearInterval(interval);
   }, [activeIdx, totalChars]);
 
-  // Automatic 15-second transition cycle for Headline + Live Code-to-Product section
+  // Automatic 8-second transition cycle for Headline + Live Code-to-Product section
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
     const timer = window.setTimeout(() => {
       setActiveIdx((prev) => (prev + 1) % BLUEPRINTS.length);
-    }, 15000);
+    }, 8000);
 
     return () => window.clearTimeout(timer);
   }, [activeIdx]);
@@ -376,7 +376,7 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
             className="mt-8"
           >
             <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] tracking-widest text-muted uppercase">
-              <span>Live Capabilities • Auto 15s</span>
+              <span>Live Capabilities • Auto 8s</span>
               <span className="text-[#C8FF3E]">AUTO-SYNC</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -412,7 +412,7 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
                       {isActive && (
                         <div
                           key={`pill-prog-${activeIdx}`}
-                          className="sw-progress-fill-15s h-full w-full bg-[#C8FF3E]"
+                          className="sw-progress-fill-8s h-full w-full bg-[#C8FF3E]"
                         />
                       )}
                     </div>
