@@ -1,12 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requireAdminApi } from "@/lib/auth/rbac";
-import { CaseStudy } from "@/lib/db/models";
-import { patchWorkSchema } from "@/lib/validators/schemas";
+import { createServerSupabase } from "@/lib/supabase/server";
 import { apiError, zodToApiError } from "@/lib/security/errors";
-import { isDuplicateKeyError } from "@/lib/db/mongoose";
-import { deleteR2ObjectSafe, MAX_UPLOAD_BYTES, verifyR2Object } from "@/lib/integrations/r2";
 import { revalidateCaseStudies } from "@/lib/cache/revalidate";
-import { OBJECT_ID_RE } from "@/lib/db/constants";
+import { CATEGORIES, CASE_STATUSES } from "@/lib/db/constants";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const patchSupabaseWorkSchema = z
+  .object({
+    title: z.string().trim().min(2).max(160).optional(),
+    slug: z
+      .string()
+      .trim()
+      .regex(/^[a-z0-9-]+$/)
+      .min(2)
+      .max(80)
+      .optional(),
+    clientName: z.string().trim().max(120).nullable().optional(),
+    category: z.enum(CATEGORIES).optional(),
+    year: z.coerce.number().int().min(2015).max(2035).optional(),
+    headlineMetric: z.string().trim().max(80).nullable().optional(),
+    summary: z.string().trim().min(5).max(500).optional(),
+    challenge: z.string().trim().max(8000).optional(),
+    solution: z.string().trim().max(8000).optional(),
+    impact: z.string().trim().max(4000).optional(),
+    stack: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+    coverImageUrl: z.string().trim().max(1000).nullable().optional(),
+    coverObjectKey: z.string().trim().max(500).nullable().optional(),
+    coverPreset: z.string().trim().max(60).optional(),
+    status: z.enum(CASE_STATUSES).optional(),
+  })
+  .strict();
 
 export async function GET(
   req: NextRequest,
@@ -16,15 +43,19 @@ export async function GET(
   if ("error" in gate) return gate.error;
 
   const { id } = await params;
-  if (!OBJECT_ID_RE.test(id)) return apiError(400, "VALIDATION_ERROR", "Invalid case study ID.");
+  if (!UUID_RE.test(id)) return apiError(400, "VALIDATION_ERROR", "Invalid project ID.");
 
-  const doc = await CaseStudy.findById(id).lean<Record<string, unknown>>();
-  if (!doc) return apiError(404, "NOT_FOUND", "Case study not found.");
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("case_studies")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
 
-  return NextResponse.json(
-    { ...doc, id: String(doc._id), _id: undefined },
-    { status: 200, headers: { "Cache-Control": "no-store" } }
-  );
+  if (error) return apiError(500, "INTERNAL_ERROR", error.message);
+  if (!data) return apiError(404, "NOT_FOUND", "Project not found.");
+
+  return NextResponse.json({ data }, { status: 200, headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(
@@ -35,7 +66,7 @@ export async function PATCH(
   if ("error" in gate) return gate.error;
 
   const { id } = await params;
-  if (!OBJECT_ID_RE.test(id)) return apiError(400, "VALIDATION_ERROR", "Invalid case study ID.");
+  if (!UUID_RE.test(id)) return apiError(400, "VALIDATION_ERROR", "Invalid project ID.");
 
   let raw: unknown;
   try {
@@ -44,59 +75,71 @@ export async function PATCH(
     return apiError(400, "VALIDATION_ERROR", "Invalid JSON body.");
   }
 
-  const parsed = patchWorkSchema.safeParse(raw);
+  const parsed = patchSupabaseWorkSchema.safeParse(raw);
   if (!parsed.success) return zodToApiError(parsed.error);
   const dto = parsed.data;
 
-  const existing = await CaseStudy.findById(id);
-  if (!existing) return apiError(404, "NOT_FOUND", "Case study not found.");
+  const supabase = await createServerSupabase();
+  const { data: existing } = await supabase
+    .from("case_studies")
+    .select("slug, cover_object_key, published_at")
+    .eq("id", id)
+    .maybeSingle();
 
-  const oldSlug = existing.slug;
-  const oldCoverKey = existing.coverObjectKey;
+  if (!existing) return apiError(404, "NOT_FOUND", "Project not found.");
 
-  if (dto.coverObjectKey && dto.coverObjectKey !== oldCoverKey) {
-    if (!dto.coverObjectKey.startsWith(`case-studies/${id}/`)) {
-      return apiError(400, "VALIDATION_ERROR", "Invalid coverObjectKey prefix.");
-    }
-    const head = await verifyR2Object(dto.coverObjectKey);
-    if (!head.exists) {
-      return apiError(400, "VALIDATION_ERROR", "Uploaded media object not found in storage.");
-    }
-    if (head.sizeBytes && head.sizeBytes > MAX_UPLOAD_BYTES) {
-      await deleteR2ObjectSafe(dto.coverObjectKey);
-      return apiError(413, "TOO_LARGE", "Uploaded object exceeds 5 MB limit.");
+  const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  if (dto.title !== undefined) update.title = dto.title;
+  if (dto.slug !== undefined) update.slug = dto.slug;
+  if (dto.clientName !== undefined) update.client_name = dto.clientName || null;
+  if (dto.category !== undefined) update.category = dto.category;
+  if (dto.year !== undefined) update.year = dto.year;
+  if (dto.headlineMetric !== undefined) update.headline_metric = dto.headlineMetric || null;
+  if (dto.summary !== undefined) update.summary = dto.summary;
+  if (dto.challenge !== undefined) update.challenge = dto.challenge;
+  if (dto.solution !== undefined) update.solution = dto.solution;
+  if (dto.impact !== undefined) update.impact = dto.impact;
+  if (dto.stack !== undefined) update.stack = dto.stack;
+  if (dto.coverImageUrl !== undefined) update.cover_image_url = dto.coverImageUrl || null;
+  if (dto.coverObjectKey !== undefined) update.cover_object_key = dto.coverObjectKey || null;
+  if (dto.coverPreset !== undefined) update.cover_preset = dto.coverPreset;
+  if (dto.status !== undefined) {
+    update.status = dto.status;
+    if (dto.status === "PUBLISHED" && !existing.published_at) {
+      update.published_at = new Date().toISOString();
     }
   }
 
-  Object.assign(existing, dto);
+  const { data: updated, error } = await supabase
+    .from("case_studies")
+    .update(update)
+    .eq("id", id)
+    .select("*")
+    .single();
 
+  if (error) {
+    if (error.code === "23505") {
+      return apiError(409, "SLUG_TAKEN", "A project with this URL slug already exists.");
+    }
+    return apiError(500, "INTERNAL_ERROR", error.message);
+  }
+
+  // Clean up replaced storage image to avoid orphaned files
   if (
-    existing.status === "PUBLISHED" &&
-    (!existing.title || !existing.slug || !existing.summary || (!existing.coverImageUrl && !existing.coverPreset))
+    dto.coverObjectKey !== undefined &&
+    existing.cover_object_key &&
+    dto.coverObjectKey !== existing.cover_object_key
   ) {
-    return apiError(
-      422,
-      "BUSINESS_RULE",
-      "Publishing requires title, slug, summary, and a cover image or gradient preset."
-    );
+    await supabase.storage.from("portfolio-media").remove([existing.cover_object_key]);
   }
 
-  try {
-    await existing.save();
-  } catch (err) {
-    if (isDuplicateKeyError(err, "slug")) {
-      return apiError(409, "SLUG_TAKEN", "Slug is already in use.");
-    }
-    throw err;
-  }
-
-  if (dto.coverObjectKey && oldCoverKey && dto.coverObjectKey !== oldCoverKey) {
-    await deleteR2ObjectSafe(oldCoverKey);
-  }
-  revalidateCaseStudies(existing.slug, oldSlug);
+  revalidateCaseStudies(updated.slug, existing.slug);
+  revalidatePath("/");
+  revalidatePath("/work");
+  revalidatePath("/admin/work");
 
   return NextResponse.json(
-    { id: existing._id.toString(), slug: existing.slug, status: existing.status },
+    { data: updated },
     { status: 200, headers: { "Cache-Control": "no-store" } }
   );
 }
@@ -109,19 +152,28 @@ export async function DELETE(
   if ("error" in gate) return gate.error;
 
   const { id } = await params;
-  if (!OBJECT_ID_RE.test(id)) return apiError(400, "VALIDATION_ERROR", "Invalid case study ID.");
+  if (!UUID_RE.test(id)) return apiError(400, "VALIDATION_ERROR", "Invalid project ID.");
 
-  const doc = await CaseStudy.findById(id);
-  if (!doc) return apiError(404, "NOT_FOUND", "Case study not found.");
-  if (doc.status === "PUBLISHED") {
-    return apiError(422, "BUSINESS_RULE", "Archive or unpublish a case study before deleting it.");
+  const supabase = await createServerSupabase();
+  const { data: existing } = await supabase
+    .from("case_studies")
+    .select("slug, cover_object_key")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!existing) return apiError(404, "NOT_FOUND", "Project not found.");
+
+  const { error } = await supabase.from("case_studies").delete().eq("id", id);
+  if (error) return apiError(500, "INTERNAL_ERROR", error.message);
+
+  if (existing.cover_object_key) {
+    await supabase.storage.from("portfolio-media").remove([existing.cover_object_key]);
   }
 
-  const slug = doc.slug;
-  const coverKey = doc.coverObjectKey;
-  await doc.deleteOne();
-  await deleteR2ObjectSafe(coverKey);
-  revalidateCaseStudies(slug);
+  revalidateCaseStudies(existing.slug);
+  revalidatePath("/");
+  revalidatePath("/work");
+  revalidatePath("/admin/work");
 
-  return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ deleted: true, id }, { status: 200 });
 }

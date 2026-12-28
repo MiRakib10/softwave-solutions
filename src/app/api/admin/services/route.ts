@@ -1,27 +1,56 @@
 import { NextRequest, NextResponse } from "next/server";
-import mongoose from "mongoose";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requireAdminApi } from "@/lib/auth/rbac";
-import { Service } from "@/lib/db/models";
-import { createServiceSchema } from "@/lib/validators/schemas";
+import { createServerSupabase } from "@/lib/supabase/server";
 import { apiError, zodToApiError } from "@/lib/security/errors";
-import { isDuplicateKeyError } from "@/lib/db/mongoose";
 import { revalidateServices } from "@/lib/cache/revalidate";
+
+function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 72);
+}
+
+const createSupabaseServiceSchema = z
+  .object({
+    title: z.string().trim().min(2).max(120),
+    slug: z
+      .string()
+      .trim()
+      .regex(/^[a-z0-9-]+$/)
+      .min(2)
+      .max(80)
+      .optional(),
+    shortDesc: z.string().trim().min(5).max(280),
+    fullDesc: z.string().trim().max(4000).optional().default(""),
+    deliverables: z.array(z.string().trim().min(1).max(120)).max(20).optional().default([]),
+    stack: z.array(z.string().trim().min(1).max(40)).max(20).optional().default([]),
+    startingPriceUsd: z.coerce.number().int().min(0).default(2500),
+    minWeeks: z.coerce.number().int().min(1).max(52).default(2),
+    maxWeeks: z.coerce.number().int().min(1).max(104).default(6),
+    sortOrder: z.coerce.number().int().min(0).max(999).default(10),
+    isPublished: z.boolean().optional().default(true),
+  })
+  .strict();
 
 export async function GET(req: NextRequest) {
   const gate = await requireAdminApi(req, ["OWNER", "ADMIN", "EDITOR"]);
   if ("error" in gate) return gate.error;
 
-  const includeArchived = req.nextUrl.searchParams.get("includeArchived") === "true";
-  const query = includeArchived ? {} : { archivedAt: mongoose.trusted({ $exists: false }) };
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("services")
+    .select("*")
+    .order("sort_order", { ascending: true });
 
-  const docs = await Service.find(query)
-    .sort({ sortOrder: 1 })
-    .lean<Array<Record<string, unknown>>>();
+  if (error) return apiError(500, "INTERNAL_ERROR", error.message);
 
   return NextResponse.json(
-    {
-      data: docs.map((d) => ({ ...d, id: String(d._id), _id: undefined })),
-    },
+    { data: data || [] },
     { status: 200, headers: { "Cache-Control": "no-store" } }
   );
 }
@@ -37,20 +66,45 @@ export async function POST(req: NextRequest) {
     return apiError(400, "VALIDATION_ERROR", "Invalid JSON body.");
   }
 
-  const parsed = createServiceSchema.safeParse(raw);
+  const parsed = createSupabaseServiceSchema.safeParse(raw);
   if (!parsed.success) return zodToApiError(parsed.error);
+  const dto = parsed.data;
 
-  try {
-    const created = await Service.create(parsed.data);
-    revalidateServices(created.slug);
-    return NextResponse.json(
-      { id: created._id.toString(), slug: created.slug, title: created.title },
-      { status: 201, headers: { "Cache-Control": "no-store" } }
-    );
-  } catch (err) {
-    if (isDuplicateKeyError(err, "slug")) {
+  const finalSlug = dto.slug || slugify(dto.title) || `service-${Date.now()}`;
+  const supabase = await createServerSupabase();
+
+  const { data: created, error } = await supabase
+    .from("services")
+    .insert({
+      title: dto.title,
+      slug: finalSlug,
+      short_desc: dto.shortDesc,
+      full_desc: dto.fullDesc || dto.shortDesc,
+      deliverables: dto.deliverables,
+      stack: dto.stack,
+      starting_price_usd: dto.startingPriceUsd,
+      min_weeks: dto.minWeeks,
+      max_weeks: Math.max(dto.minWeeks, dto.maxWeeks),
+      sort_order: dto.sortOrder,
+      is_published: dto.isPublished,
+    })
+    .select("*")
+    .single();
+
+  if (error) {
+    if (error.code === "23505") {
       return apiError(409, "SLUG_TAKEN", "A service with this slug already exists.");
     }
-    throw err;
+    return apiError(500, "INTERNAL_ERROR", error.message);
   }
+
+  revalidateServices(created.slug);
+  revalidatePath("/");
+  revalidatePath("/services");
+  revalidatePath("/admin/services");
+
+  return NextResponse.json(
+    { data: created },
+    { status: 201, headers: { "Cache-Control": "no-store" } }
+  );
 }

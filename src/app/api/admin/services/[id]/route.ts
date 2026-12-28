@@ -1,30 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requireAdminApi } from "@/lib/auth/rbac";
-import { CaseStudy, Lead, Service } from "@/lib/db/models";
-import { patchServiceSchema } from "@/lib/validators/schemas";
+import { createServerSupabase } from "@/lib/supabase/server";
 import { apiError, zodToApiError } from "@/lib/security/errors";
-import { isDuplicateKeyError } from "@/lib/db/mongoose";
 import { revalidateServices } from "@/lib/cache/revalidate";
-import { OBJECT_ID_RE } from "@/lib/db/constants";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const gate = await requireAdminApi(req, ["OWNER", "ADMIN", "EDITOR"]);
-  if ("error" in gate) return gate.error;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  const { id } = await params;
-  if (!OBJECT_ID_RE.test(id)) return apiError(400, "VALIDATION_ERROR", "Invalid service ID.");
-
-  const doc = await Service.findById(id).lean<Record<string, unknown>>();
-  if (!doc) return apiError(404, "NOT_FOUND", "Service not found.");
-
-  return NextResponse.json(
-    { ...doc, id: String(doc._id), _id: undefined },
-    { status: 200, headers: { "Cache-Control": "no-store" } }
-  );
-}
+const patchServiceSchema = z
+  .object({
+    title: z.string().trim().min(2).max(120).optional(),
+    shortDesc: z.string().trim().min(5).max(280).optional(),
+    fullDesc: z.string().trim().max(4000).optional(),
+    deliverables: z.array(z.string().trim().min(1).max(120)).max(20).optional(),
+    stack: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+    startingPriceUsd: z.coerce.number().int().min(0).optional(),
+    minWeeks: z.coerce.number().int().min(1).max(52).optional(),
+    maxWeeks: z.coerce.number().int().min(1).max(104).optional(),
+    sortOrder: z.coerce.number().int().min(0).max(999).optional(),
+    isPublished: z.boolean().optional(),
+    archived: z.boolean().optional(),
+  })
+  .strict();
 
 export async function PATCH(
   req: NextRequest,
@@ -34,7 +32,7 @@ export async function PATCH(
   if ("error" in gate) return gate.error;
 
   const { id } = await params;
-  if (!OBJECT_ID_RE.test(id)) return apiError(400, "VALIDATION_ERROR", "Invalid service ID.");
+  if (!UUID_RE.test(id)) return apiError(400, "VALIDATION_ERROR", "Invalid service ID.");
 
   let raw: unknown;
   try {
@@ -45,67 +43,40 @@ export async function PATCH(
 
   const parsed = patchServiceSchema.safeParse(raw);
   if (!parsed.success) return zodToApiError(parsed.error);
-  const { archived, ...fields } = parsed.data;
+  const dto = parsed.data;
 
-  const existing = await Service.findById(id);
-  if (!existing) return apiError(404, "NOT_FOUND", "Service not found.");
-
-  const oldSlug = existing.slug;
-  Object.assign(existing, fields);
-  if (archived === true) {
-    existing.archivedAt = new Date();
-    existing.isPublished = false;
-  } else if (archived === false) {
-    existing.archivedAt = undefined;
+  const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  if (dto.title !== undefined) update.title = dto.title;
+  if (dto.shortDesc !== undefined) update.short_desc = dto.shortDesc;
+  if (dto.fullDesc !== undefined) update.full_desc = dto.fullDesc;
+  if (dto.deliverables !== undefined) update.deliverables = dto.deliverables;
+  if (dto.stack !== undefined) update.stack = dto.stack;
+  if (dto.startingPriceUsd !== undefined) update.starting_price_usd = dto.startingPriceUsd;
+  if (dto.minWeeks !== undefined) update.min_weeks = dto.minWeeks;
+  if (dto.maxWeeks !== undefined) update.max_weeks = dto.maxWeeks;
+  if (dto.sortOrder !== undefined) update.sort_order = dto.sortOrder;
+  if (dto.isPublished !== undefined) update.is_published = dto.isPublished;
+  if (dto.archived !== undefined) {
+    update.archived_at = dto.archived ? new Date().toISOString() : null;
   }
 
-  try {
-    await existing.save();
-  } catch (err) {
-    if (isDuplicateKeyError(err, "slug")) {
-      return apiError(409, "SLUG_TAKEN", "Slug is already in use.");
-    }
-    throw err;
-  }
+  const supabase = await createServerSupabase();
+  const { data: updated, error } = await supabase
+    .from("services")
+    .update(update)
+    .eq("id", id)
+    .select("*")
+    .single();
 
-  revalidateServices(existing.slug, oldSlug);
+  if (error) return apiError(500, "INTERNAL_ERROR", error.message);
+
+  revalidateServices(updated.slug);
+  revalidatePath("/");
+  revalidatePath("/services");
+  revalidatePath("/admin/services");
+
   return NextResponse.json(
-    { id: existing._id.toString(), slug: existing.slug, isPublished: existing.isPublished },
+    { data: updated },
     { status: 200, headers: { "Cache-Control": "no-store" } }
   );
-}
-
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const gate = await requireAdminApi(req, ["OWNER", "ADMIN", "EDITOR"]);
-  if ("error" in gate) return gate.error;
-
-  const { id } = await params;
-  if (!OBJECT_ID_RE.test(id)) return apiError(400, "VALIDATION_ERROR", "Invalid service ID.");
-
-  const svc = await Service.findById(id);
-  if (!svc) return apiError(404, "NOT_FOUND", "Service not found.");
-
-  const [leadRefs, workRefs] = await Promise.all([
-    Lead.exists({ serviceId: id }),
-    CaseStudy.exists({ serviceId: id }),
-  ]);
-
-  if (leadRefs || workRefs) {
-    svc.archivedAt = new Date();
-    svc.isPublished = false;
-    await svc.save();
-    revalidateServices(svc.slug);
-    return NextResponse.json(
-      { archived: true, id: svc._id.toString() },
-      { status: 200, headers: { "Cache-Control": "no-store" } }
-    );
-  }
-
-  const slug = svc.slug;
-  await svc.deleteOne();
-  revalidateServices(slug);
-  return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Send, UserPlus } from "lucide-react";
+import { CheckCircle2, MessageSquare, Send, UserPlus } from "lucide-react";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 
 interface Conversation {
@@ -125,7 +125,6 @@ export function AdminChatInbox() {
     if (res.ok) {
       const msg = (await res.json()) as ChatMessageItem;
       setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
-      // Broadcast to visitor channel for instant delivery
       const supabase = createBrowserSupabase();
       const ch = supabase.channel(`chat:${activeId}`);
       ch.subscribe((st) => {
@@ -158,43 +157,57 @@ export function AdminChatInbox() {
   const activeConv = conversations.find((c) => c.id === activeId) || null;
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-[#0b0b0d]">
-          Supabase Realtime Chat Inbox
-        </h1>
-        <p className="text-xs text-neutral-500">
-          Realtime Status:{" "}
-          <span className={connected ? "font-semibold text-emerald-700" : "text-amber-600"}>
-            {connected ? "Connected (Live)" : "Connecting..."}
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="font-mono text-[11px] tracking-[0.2em] text-[#C8FF3E] uppercase">
+            // Supabase Realtime
           </span>
-        </p>
+          <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Live Chat Inbox</h1>
+        </div>
+        <div className="surface-card inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[11px]">
+          <span
+            className={`h-2 w-2 rounded-full ${
+              connected ? "bg-[#C8FF3E] shadow-[0_0_10px_#C8FF3E]" : "bg-amber-400"
+            }`}
+          />
+          <span className={connected ? "text-[#C8FF3E]" : "text-amber-300"}>
+            {connected ? "Realtime Connected" : "Connecting…"}
+          </span>
+        </div>
       </div>
 
-      <div className="grid h-[600px] overflow-hidden border border-neutral-300 bg-white lg:grid-cols-3">
-        <div className="overflow-y-auto border-r border-neutral-200">
+      <div className="surface-card grid h-[620px] overflow-hidden rounded-2xl lg:grid-cols-3">
+        {/* Conversation List */}
+        <div className="overflow-y-auto border-r border-subtle bg-black/20">
           {conversations.length === 0 ? (
-            <p className="p-5 text-xs text-neutral-500">No chat conversations yet.</p>
+            <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+              <MessageSquare className="h-7 w-7 text-muted" />
+              <p className="mt-3 text-xs font-semibold text-white">No live chats yet</p>
+              <p className="mt-1 text-[11px] text-muted">
+                Visitor messages from the floating chat widget appear here in real time.
+              </p>
+            </div>
           ) : (
             conversations.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => selectConversation(c.id)}
-                className={`w-full border-b border-neutral-200 p-4 text-left text-xs transition hover:bg-neutral-50 ${
-                  activeId === c.id ? "bg-neutral-100" : ""
+                className={`w-full border-b border-subtle p-4 text-left text-xs transition-colors hover:bg-white/[0.04] ${
+                  activeId === c.id ? "bg-[#C8FF3E]/10" : ""
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#0b0b0d]">{c.visitorName}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-white">{c.visitorName}</span>
                   {c.unreadAdminCount > 0 && (
-                    <span className="bg-[#0b0b0d] px-2 py-0.5 text-[10px] font-bold text-[#00e5b4]">
+                    <span className="rounded-full bg-[#C8FF3E] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0A0C]">
                       {c.unreadAdminCount}
                     </span>
                   )}
                 </div>
-                <p className="truncate text-[11px] text-neutral-500">{c.visitorEmail}</p>
-                <p className="mt-1 truncate text-neutral-600">
+                <p className="mt-0.5 truncate font-mono text-[10px] text-muted">{c.visitorEmail}</p>
+                <p className="mt-1.5 truncate text-slate-300">
                   {c.lastMessagePreview || "No messages yet"}
                 </p>
               </button>
@@ -202,23 +215,27 @@ export function AdminChatInbox() {
           )}
         </div>
 
+        {/* Active Chat Thread */}
         <div className="flex flex-col lg:col-span-2">
           {!activeConv ? (
-            <div className="flex flex-1 items-center justify-center text-xs text-neutral-400">
-              Select a conversation to reply in real time.
+            <div className="flex flex-1 flex-col items-center justify-center p-6 text-center text-xs text-muted">
+              <MessageSquare className="h-8 w-8 text-[#C8FF3E]/40" />
+              <p className="mt-3">Select a conversation on the left to reply in real time.</p>
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-3">
+              <div className="flex items-center justify-between border-b border-subtle bg-black/25 px-5 py-3.5">
                 <div>
-                  <p className="text-sm font-bold text-[#0b0b0d]">{activeConv.visitorName}</p>
-                  <p className="text-xs text-neutral-500">{activeConv.visitorEmail}</p>
+                  <p className="font-display text-sm font-bold text-white">
+                    {activeConv.visitorName}
+                  </p>
+                  <p className="font-mono text-[11px] text-muted">{activeConv.visitorEmail}</p>
                 </div>
                 <div>
                   {activeConv.leadId ? (
                     <Link
                       href={`/admin/leads/${activeConv.leadId}`}
-                      className="inline-flex items-center gap-1.5 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-300"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" /> View CRM Lead
                     </Link>
@@ -227,26 +244,26 @@ export function AdminChatInbox() {
                       type="button"
                       disabled={converting}
                       onClick={() => handleConvert(activeConv.id)}
-                      className="inline-flex items-center gap-1.5 bg-[#0b0b0d] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#00e5b4] hover:text-[#0b0b0d] disabled:opacity-50"
+                      className="btn-accent inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
                     >
                       <UserPlus className="h-3.5 w-3.5" />
-                      {converting ? "Converting..." : "Convert to Lead"}
+                      {converting ? "Converting…" : "Convert to Lead"}
                     </button>
                   )}
                 </div>
               </div>
 
-              <div className="flex-1 space-y-2.5 overflow-y-auto bg-[#f5f4f0] p-4">
+              <div className="flex-1 space-y-3 overflow-y-auto bg-[#0b0b0f] p-5">
                 {messages.map((m) => (
                   <div
                     key={m.id}
                     className={`flex ${m.senderType === "ADMIN" ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[75%] px-3.5 py-2 text-xs whitespace-pre-wrap ${
+                      className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-xs whitespace-pre-wrap ${
                         m.senderType === "ADMIN"
-                          ? "bg-[#0b0b0d] text-white"
-                          : "border border-neutral-300 bg-white text-[#0b0b0d]"
+                          ? "bg-[#C8FF3E] font-medium text-[#0A0A0C]"
+                          : "border border-subtle bg-[#16161d] text-white"
                       }`}
                     >
                       {m.body}
@@ -257,7 +274,7 @@ export function AdminChatInbox() {
 
               <form
                 onSubmit={handleSend}
-                className="flex items-center gap-2 border-t border-neutral-200 bg-white p-3"
+                className="flex items-center gap-2.5 border-t border-subtle bg-black/30 p-3.5"
               >
                 <input
                   type="text"
@@ -265,12 +282,12 @@ export function AdminChatInbox() {
                   onChange={(e) => setReply(e.target.value)}
                   placeholder="Type your reply..."
                   maxLength={2000}
-                  className="flex-1 border border-neutral-300 px-3.5 py-2 text-xs focus:border-[#0b0b0d] focus:outline-none"
+                  className="flex-1 rounded-xl border border-subtle bg-black/40 px-4 py-2.5 text-xs text-white placeholder:text-neutral-500 focus:border-[#C8FF3E] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={!reply.trim()}
-                  className="inline-flex items-center gap-1.5 bg-[#0b0b0d] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
+                  className="btn-accent inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold disabled:opacity-40"
                 >
                   <Send className="h-3.5 w-3.5" /> Send
                 </button>

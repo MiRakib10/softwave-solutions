@@ -1,6 +1,19 @@
 import Link from "next/link";
+import Image from "next/image";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Briefcase,
+  DollarSign,
+  FolderKanban,
+  ImagePlus,
+  MessageSquare,
+  Plus,
+  Users,
+} from "lucide-react";
 import { requireAdminPage } from "@/lib/auth/rbac";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { CATEGORY_LABELS, type CaseCategory } from "@/lib/db/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -9,17 +22,23 @@ export default async function AdminDashboardPage() {
   const supabase = await createServerSupabase();
   const canSeeLeads = admin.role === "OWNER" || admin.role === "ADMIN";
 
-  const [{ count: publishedWork }, { count: activeServices }] = await Promise.all([
-    supabase
-      .from("case_studies")
-      .select("*", { count: "exact", head: true })
-      .eq("status", "PUBLISHED"),
-    supabase
-      .from("services")
-      .select("*", { count: "exact", head: true })
-      .eq("is_published", true)
-      .is("archived_at", null),
-  ]);
+  const [{ data: recentWork }, { count: publishedWork }, { count: activeServices }] =
+    await Promise.all([
+      supabase
+        .from("case_studies")
+        .select("id, slug, title, category, headline_metric, cover_image_url, cover_preset, status, year")
+        .order("updated_at", { ascending: false })
+        .limit(4),
+      supabase
+        .from("case_studies")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "PUBLISHED"),
+      supabase
+        .from("services")
+        .select("*", { count: "exact", head: true })
+        .eq("is_published", true)
+        .is("archived_at", null),
+    ]);
 
   let leads: Array<Record<string, unknown>> = [];
   let openChats = 0;
@@ -29,7 +48,7 @@ export default async function AdminDashboardPage() {
       supabase
         .from("leads")
         .select(
-          "id, reference_code, name, email, stage, source, needs_review, budget_min_usd, budget_max_usd, utm_source, created_at"
+          "id, reference_code, name, company, email, stage, source, needs_review, budget_min_usd, budget_max_usd, created_at"
         )
         .order("created_at", { ascending: false })
         .limit(50),
@@ -43,98 +62,259 @@ export default async function AdminDashboardPage() {
   }
 
   const newLeads = leads.filter((l) => l.stage === "NEW").length;
-  const needsReview = leads.filter((l) => Boolean(l.needs_review)).length;
   const openStages = new Set(["NEW", "QUALIFIED", "CALL_BOOKED", "PROPOSAL_SENT"]);
   const openLeads = leads.filter((l) => openStages.has(String(l.stage)));
   const pipelineMin = openLeads.reduce((acc, l) => acc + Number(l.budget_min_usd ?? 0), 0);
   const pipelineMax = openLeads.reduce((acc, l) => acc + Number(l.budget_max_usd ?? 0), 0);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold">Dashboard Overview</h1>
-        <p className="mt-1 font-mono text-xs text-muted">
-          Signed in as {admin.email} ({admin.role}) • Supabase Live Sync
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        {canSeeLeads && (
-          <>
-            <div className="surface-card rounded-2xl p-5">
-              <p className="font-mono text-xs text-muted uppercase">New Leads</p>
-              <p className="mt-2 font-display text-3xl font-bold text-[#C8FF3E]">{newLeads}</p>
-            </div>
-            <div className="surface-card rounded-2xl p-5">
-              <p className="font-mono text-xs text-muted uppercase">Open Live Chats</p>
-              <p className="mt-2 font-display text-3xl font-bold text-emerald-400">{openChats}</p>
-            </div>
-            <div className="surface-card rounded-2xl p-5">
-              <p className="font-mono text-xs text-muted uppercase">Pipeline (USD)</p>
-              <p className="mt-2 font-display text-lg font-bold">
-                ${pipelineMin.toLocaleString()} – ${pipelineMax.toLocaleString()}
-              </p>
-            </div>
-            <div className="surface-card rounded-2xl p-5">
-              <p className="font-mono text-xs text-muted uppercase">Needs Review</p>
-              <p className="mt-2 font-display text-3xl font-bold text-amber-400">{needsReview}</p>
-            </div>
-          </>
-        )}
-        <div className="surface-card rounded-2xl p-5">
-          <p className="font-mono text-xs text-muted uppercase">Work / Services</p>
-          <p className="mt-2 font-display text-3xl font-bold">
-            {publishedWork ?? 0} / {activeServices ?? 0}
-          </p>
+    <div className="space-y-7">
+      {/* Executive Welcome Banner */}
+      <div className="surface-card relative overflow-hidden rounded-3xl p-6 sm:p-7">
+        <div className="pointer-events-none absolute -top-20 -right-12 h-56 w-56 rounded-full bg-[#C8FF3E]/12 blur-3xl" />
+        <div className="relative flex flex-col justify-between gap-5 md:flex-row md:items-center">
+          <div>
+            <span className="font-mono text-[11px] tracking-[0.2em] text-[#C8FF3E] uppercase">
+              // Softwave Solutions Control Center
+            </span>
+            <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+              Welcome back, {admin.name || "Owner"}
+            </h1>
+            <p className="mt-1 text-xs text-muted sm:text-sm">
+              Manage your live portfolio with cover photos, respond to incoming leads &amp; realtime
+              chats, and update studio services from one workspace.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              href="/admin/work?new=1"
+              className="btn-accent inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold sm:text-sm"
+            >
+              <ImagePlus className="h-4 w-4" />
+              <span>Add Work with Pic</span>
+            </Link>
+            {canSeeLeads && (
+              <Link
+                href="/admin/chat"
+                className="surface-card inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold hover:border-[#C8FF3E]/60 sm:text-sm"
+              >
+                <MessageSquare className="h-4 w-4 text-[#C8FF3E]" />
+                <span>Live Chat ({openChats})</span>
+              </Link>
+            )}
+          </div>
         </div>
       </div>
 
-      {canSeeLeads && (
-        <section className="surface-card rounded-2xl p-6">
+      {/* KPI Metrics Row */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {canSeeLeads && (
+          <>
+            <Link
+              href="/admin/leads"
+              className="surface-card group rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-[#C8FF3E]/50"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] text-muted uppercase">New Leads</span>
+                <Users className="h-4 w-4 text-[#C8FF3E]" />
+              </div>
+              <p className="mt-3 font-display text-3xl font-bold text-[#C8FF3E]">{newLeads}</p>
+              <p className="mt-1 font-mono text-[10px] text-muted">
+                {leads.length} total in CRM →
+              </p>
+            </Link>
+
+            <Link
+              href="/admin/chat"
+              className="surface-card group rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-[#C8FF3E]/50"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] text-muted uppercase">Open Live Chats</span>
+                <MessageSquare className="h-4 w-4 text-emerald-400" />
+              </div>
+              <p className="mt-3 font-display text-3xl font-bold text-emerald-400">{openChats}</p>
+              <p className="mt-1 font-mono text-[10px] text-muted">Supabase Realtime →</p>
+            </Link>
+
+            <div className="surface-card rounded-2xl p-5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] text-muted uppercase">Active Pipeline</span>
+                <DollarSign className="h-4 w-4 text-[#C8FF3E]" />
+              </div>
+              <p className="mt-3 font-display text-xl font-bold sm:text-2xl">
+                ${pipelineMin.toLocaleString()}–${pipelineMax.toLocaleString()}
+              </p>
+              <p className="mt-1 font-mono text-[10px] text-muted">
+                {openLeads.length} open opportunities
+              </p>
+            </div>
+          </>
+        )}
+
+        <Link
+          href="/admin/work"
+          className="surface-card group rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-[#C8FF3E]/50"
+        >
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold">Recent Leads &amp; Bookings</h2>
-            <Link href="/admin/leads" className="font-mono text-xs text-[#C8FF3E] hover:underline">
-              View All →
+            <span className="font-mono text-[11px] text-muted uppercase">Published Work</span>
+            <FolderKanban className="h-4 w-4 text-[#C8FF3E]" />
+          </div>
+          <p className="mt-3 font-display text-3xl font-bold">
+            {publishedWork ?? 0}{" "}
+            <span className="text-base font-normal text-muted">/ {activeServices ?? 0} srv</span>
+          </p>
+          <p className="mt-1 font-mono text-[10px] text-[#C8FF3E]">Manage portfolio &amp; pics →</p>
+        </Link>
+      </div>
+
+      {/* Main Split: Portfolio Preview + Recent Leads */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Portfolio Showcase Preview */}
+        <section className="surface-card rounded-2xl p-6 lg:col-span-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-display text-lg font-bold">Our Work Showcase</h2>
+              <p className="text-xs text-muted">Published directly to the homepage &amp; /work</p>
+            </div>
+            <Link
+              href="/admin/work"
+              className="inline-flex items-center gap-1 font-mono text-xs text-[#C8FF3E] hover:underline"
+            >
+              Manage All <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          {leads.length === 0 ? (
-            <p className="mt-4 text-xs text-muted">
-              No leads yet. Submit the booking form on the homepage to see live Supabase rows appear
-              here.
-            </p>
-          ) : (
-            <div className="mt-4 space-y-2.5">
-              {leads.slice(0, 6).map((l) => (
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {(recentWork || []).map((w) => (
+              <Link
+                key={w.id}
+                href="/admin/work"
+                className="group overflow-hidden rounded-xl border border-subtle bg-black/25 transition-all hover:border-[#C8FF3E]/50"
+              >
                 <div
-                  key={String(l.id)}
-                  className="flex items-center justify-between rounded-xl border border-subtle bg-black/20 p-3.5 text-xs"
+                  className={`relative h-28 w-full overflow-hidden ${
+                    w.cover_preset || "cover-cyber-lime"
+                  }`}
                 >
-                  <div>
-                    <p className="font-semibold">
-                      <span className="mr-2 font-mono text-[#C8FF3E]">
-                        {String(l.reference_code)}
-                      </span>
-                      {String(l.name)}
-                    </p>
-                    <p className="text-muted">{String(l.email)}</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="rounded-full border border-[#C8FF3E]/30 bg-[#C8FF3E]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#C8FF3E]">
-                      {String(l.stage)}
-                    </span>
-                    <Link
-                      href={`/admin/leads/${String(l.id)}`}
-                      className="font-mono text-xs font-semibold hover:text-[#C8FF3E]"
-                    >
-                      Open →
-                    </Link>
-                  </div>
+                  {w.cover_image_url && (
+                    <Image
+                      src={w.cover_image_url}
+                      alt={w.title}
+                      fill
+                      sizes="280px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
+                  <span className="absolute top-2 right-2 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[9px] text-[#C8FF3E]">
+                    {w.status}
+                  </span>
                 </div>
-              ))}
-            </div>
-          )}
+                <div className="p-3">
+                  <p className="truncate font-display text-sm font-bold text-white group-hover:text-[#C8FF3E]">
+                    {w.title}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[10px] text-muted">
+                    {CATEGORY_LABELS[w.category as CaseCategory] || w.category} • {w.year}
+                  </p>
+                </div>
+              </Link>
+            ))}
+
+            <Link
+              href="/admin/work?new=1"
+              className="flex min-h-[140px] flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-4 text-center transition-all hover:border-[#C8FF3E]/60 hover:bg-[#C8FF3E]/[0.04]"
+            >
+              <Plus className="h-6 w-6 text-[#C8FF3E]" />
+              <span className="mt-2 font-display text-xs font-bold text-white">
+                Upload New Project
+              </span>
+              <span className="mt-0.5 font-mono text-[10px] text-muted">
+                With cover pic &amp; metrics
+              </span>
+            </Link>
+          </div>
         </section>
-      )}
+
+        {/* Recent Leads & Bookings */}
+        {canSeeLeads ? (
+          <section className="surface-card rounded-2xl p-6 lg:col-span-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-lg font-bold">Recent Leads &amp; Bookings</h2>
+                <p className="text-xs text-muted">Live submissions from #book &amp; Live Chat</p>
+              </div>
+              <Link
+                href="/admin/leads"
+                className="inline-flex items-center gap-1 font-mono text-xs text-[#C8FF3E] hover:underline"
+              >
+                Open CRM <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {leads.length === 0 ? (
+              <div className="mt-6 rounded-2xl border border-dashed border-subtle p-8 text-center">
+                <p className="text-sm font-semibold text-white">No bookings received yet</p>
+                <p className="mt-1 text-xs text-muted">
+                  Bookings submitted on your live site appear here automatically.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-2.5">
+                {leads.slice(0, 6).map((l) => (
+                  <Link
+                    key={String(l.id)}
+                    href={`/admin/leads/${String(l.id)}`}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-subtle bg-black/25 p-3.5 text-xs transition-all hover:border-[#C8FF3E]/50"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-white">
+                        <span className="mr-2 font-mono text-[#C8FF3E]">
+                          {String(l.reference_code)}
+                        </span>
+                        {String(l.name)}
+                      </p>
+                      <p className="truncate text-muted">
+                        {l.company ? `${String(l.company)} • ` : ""}
+                        {String(l.email)}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2.5">
+                      <span className="rounded-full border border-[#C8FF3E]/30 bg-[#C8FF3E]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#C8FF3E]">
+                        {String(l.stage)}
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+        ) : (
+          <section className="surface-card rounded-2xl p-6 lg:col-span-6">
+            <div className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4 text-[#C8FF3E]" />
+              <h2 className="font-display text-lg font-bold">Quick CMS Shortcuts</h2>
+            </div>
+            <div className="mt-4 space-y-3">
+              <Link
+                href="/admin/work"
+                className="flex items-center justify-between rounded-xl border border-subtle bg-black/25 p-4 hover:border-[#C8FF3E]/50"
+              >
+                <span className="text-sm font-semibold">Manage Case Studies &amp; Photos</span>
+                <ArrowRight className="h-4 w-4 text-[#C8FF3E]" />
+              </Link>
+              <Link
+                href="/admin/services"
+                className="flex items-center justify-between rounded-xl border border-subtle bg-black/25 p-4 hover:border-[#C8FF3E]/50"
+              >
+                <span className="text-sm font-semibold">Manage Engineering Services</span>
+                <ArrowRight className="h-4 w-4 text-[#C8FF3E]" />
+              </Link>
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

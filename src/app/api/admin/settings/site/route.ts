@@ -1,45 +1,41 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requireAdminApi } from "@/lib/auth/rbac";
-import { SiteSettings } from "@/lib/db/models";
-import { patchSiteSettingsSchema } from "@/lib/validators/schemas";
+import { createServerSupabase } from "@/lib/supabase/server";
 import { apiError, zodToApiError } from "@/lib/security/errors";
 import { revalidateSiteSettings } from "@/lib/cache/revalidate";
 
-function serializeSiteSettings(doc: Record<string, unknown>) {
-  const fxDate = doc.fxUpdatedAt ? new Date(String(doc.fxUpdatedAt)) : new Date(0);
-  const ageDays = (Date.now() - fxDate.getTime()) / (1000 * 3600 * 24);
-  return {
-    companyName: doc.companyName,
-    availabilityBadge: doc.availabilityBadge,
-    workingHoursLabel: doc.workingHoursLabel,
-    email: doc.email,
-    phone: doc.phone,
-    whatsappNumber: doc.whatsappNumber,
-    whatsappTemplate: doc.whatsappTemplate,
-    showWhatsappWidget: Boolean(doc.showWhatsappWidget),
-    showLiveChatWidget: Boolean(doc.showLiveChatWidget),
-    chatOfflineMessage: doc.chatOfflineMessage,
-    socialLinks: doc.socialLinks ?? {},
-    bdtPerUsdRate: doc.bdtPerUsdRate,
-    fxUpdatedAt: fxDate.toISOString(),
-    fxStale: ageDays > 30,
-  };
-}
+const patchSiteSchema = z
+  .object({
+    companyName: z.string().trim().min(2).max(120).optional(),
+    availabilityBadge: z.string().trim().min(2).max(120).optional(),
+    workingHoursLabel: z.string().trim().min(2).max(120).optional(),
+    email: z.string().trim().email().optional(),
+    phone: z.string().trim().min(4).max(40).optional(),
+    whatsappNumber: z.string().trim().min(4).max(30).optional(),
+    whatsappTemplate: z.string().trim().max(500).optional(),
+    showWhatsappWidget: z.boolean().optional(),
+    showLiveChatWidget: z.boolean().optional(),
+    chatOfflineMessage: z.string().trim().max(300).optional(),
+    bdtPerUsdRate: z.coerce.number().min(50).max(500).optional(),
+  })
+  .strict();
 
 export async function GET(req: NextRequest) {
   const gate = await requireAdminApi(req, ["OWNER", "ADMIN"]);
   if ("error" in gate) return gate.error;
 
-  const doc = await SiteSettings.findByIdAndUpdate(
-    "global",
-    { $setOnInsert: { _id: "global" } },
-    { upsert: true, new: true }
-  ).lean<Record<string, unknown>>();
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("*")
+    .eq("id", "global")
+    .maybeSingle();
 
-  return NextResponse.json(serializeSiteSettings(doc || {}), {
-    status: 200,
-    headers: { "Cache-Control": "no-store" },
-  });
+  if (error) return apiError(500, "INTERNAL_ERROR", error.message);
+
+  return NextResponse.json({ data }, { status: 200, headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(req: NextRequest) {
@@ -53,23 +49,42 @@ export async function PATCH(req: NextRequest) {
     return apiError(400, "VALIDATION_ERROR", "Invalid JSON body.");
   }
 
-  const parsed = patchSiteSettingsSchema.safeParse(raw);
+  const parsed = patchSiteSchema.safeParse(raw);
   if (!parsed.success) return zodToApiError(parsed.error);
+  const dto = parsed.data;
 
-  const update: Record<string, unknown> = { ...parsed.data };
-  if (parsed.data.bdtPerUsdRate !== undefined) {
-    update.fxUpdatedAt = new Date();
+  const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  if (dto.companyName !== undefined) update.company_name = dto.companyName;
+  if (dto.availabilityBadge !== undefined) update.availability_badge = dto.availabilityBadge;
+  if (dto.workingHoursLabel !== undefined) update.working_hours_label = dto.workingHoursLabel;
+  if (dto.email !== undefined) update.email = dto.email;
+  if (dto.phone !== undefined) update.phone = dto.phone;
+  if (dto.whatsappNumber !== undefined) update.whatsapp_number = dto.whatsappNumber;
+  if (dto.whatsappTemplate !== undefined) update.whatsapp_template = dto.whatsappTemplate;
+  if (dto.showWhatsappWidget !== undefined) update.show_whatsapp_widget = dto.showWhatsappWidget;
+  if (dto.showLiveChatWidget !== undefined) update.show_live_chat_widget = dto.showLiveChatWidget;
+  if (dto.chatOfflineMessage !== undefined) update.chat_offline_message = dto.chatOfflineMessage;
+  if (dto.bdtPerUsdRate !== undefined) {
+    update.bdt_per_usd_rate = dto.bdtPerUsdRate;
+    update.fx_updated_at = new Date().toISOString();
   }
 
-  const doc = await SiteSettings.findByIdAndUpdate(
-    "global",
-    { $set: update },
-    { upsert: true, new: true }
-  ).lean<Record<string, unknown>>();
+  const supabase = await createServerSupabase();
+  const { data: updated, error } = await supabase
+    .from("site_settings")
+    .update(update)
+    .eq("id", "global")
+    .select("*")
+    .single();
+
+  if (error) return apiError(500, "INTERNAL_ERROR", error.message);
 
   revalidateSiteSettings();
-  return NextResponse.json(serializeSiteSettings(doc || {}), {
-    status: 200,
-    headers: { "Cache-Control": "no-store" },
-  });
+  revalidatePath("/");
+  revalidatePath("/admin/settings");
+
+  return NextResponse.json(
+    { data: updated },
+    { status: 200, headers: { "Cache-Control": "no-store" } }
+  );
 }

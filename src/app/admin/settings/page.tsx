@@ -1,5 +1,10 @@
 import { requireAdminPage } from "@/lib/auth/rbac";
 import { createServerSupabase } from "@/lib/supabase/server";
+import {
+  SettingsWorkspace,
+  type AdminUserRow,
+  type SiteSettingsRow,
+} from "@/components/admin/SettingsWorkspace";
 
 export const dynamic = "force-dynamic";
 
@@ -11,60 +16,29 @@ export default async function AdminSettingsPage() {
   const [{ data: settings }, { data: users }] = await Promise.all([
     supabase.from("site_settings").select("*").eq("id", "global").maybeSingle(),
     isOwner
-      ? supabase.from("admin_users").select("*").order("created_at", { ascending: true })
+      ? supabase.from("admin_users").select("id, email, name, role, is_active").order("created_at", { ascending: true })
       : Promise.resolve({ data: [] }),
   ]);
 
+  const fallbackSettings: SiteSettingsRow = {
+    company_name: settings?.company_name || "Softwave Solutions",
+    availability_badge: settings?.availability_badge || "Accepting Q1 2027 Projects",
+    working_hours_label: settings?.working_hours_label || "Sun–Thu, 10:00 AM – 7:00 PM BST",
+    email: settings?.email || "hello@softwavesolution.com",
+    phone: settings?.phone || "+880 1700-000000",
+    whatsapp_number: settings?.whatsapp_number || "+8801700000000",
+    whatsapp_template: settings?.whatsapp_template || "Hello Softwave Solutions!",
+    show_whatsapp_widget: settings?.show_whatsapp_widget ?? true,
+    show_live_chat_widget: settings?.show_live_chat_widget ?? true,
+    chat_offline_message: settings?.chat_offline_message || "Leave a message and we'll reply shortly.",
+    bdt_per_usd_rate: Number(settings?.bdt_per_usd_rate ?? 120),
+  };
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold">Site &amp; Team Settings</h1>
-        <p className="mt-1 text-xs text-neutral-500">Live configuration stored in Supabase.</p>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="border border-neutral-300 bg-white p-6 text-xs">
-          <h2 className="font-display text-base font-bold">Global Site Config</h2>
-          <dl className="mt-4 space-y-2.5">
-            <div className="flex justify-between">
-              <dt className="text-neutral-500">Company</dt>
-              <dd className="font-semibold">{settings?.company_name}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-neutral-500">Availability Badge</dt>
-              <dd className="font-semibold">{settings?.availability_badge}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-neutral-500">BDT per USD Rate</dt>
-              <dd className="font-semibold">{settings?.bdt_per_usd_rate}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-neutral-500">WhatsApp Widget</dt>
-              <dd className="font-semibold">{settings?.show_whatsapp_widget ? "Enabled" : "Disabled"}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-neutral-500">Live Chat Widget</dt>
-              <dd className="font-semibold">{settings?.show_live_chat_widget ? "Enabled" : "Disabled"}</dd>
-            </div>
-          </dl>
-        </section>
-
-        {isOwner && (
-          <section className="border border-neutral-300 bg-white p-6 text-xs">
-            <h2 className="font-display text-base font-bold">Admin Accounts (OWNER)</h2>
-            <ul className="mt-4 space-y-2">
-              {(users || []).map((u) => (
-                <li key={u.id} className="flex items-center justify-between border-b border-neutral-100 pb-2">
-                  <span>{u.email}</span>
-                  <span className="border border-neutral-300 px-2 py-0.5 font-semibold">
-                    {u.role} · {u.is_active ? "Active" : "Inactive"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-    </div>
+    <SettingsWorkspace
+      initialSettings={fallbackSettings}
+      users={(users || []) as AdminUserRow[]}
+      isOwner={isOwner}
+    />
   );
 }

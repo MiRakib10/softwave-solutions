@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Download, LayoutGrid, Plus, Table as TableIcon } from "lucide-react";
+import { ArrowUpRight, Download, LayoutGrid, Plus, Search, Table as TableIcon } from "lucide-react";
 import { STAGES, type LeadStage } from "@/lib/db/constants";
 
 interface LeadRow {
@@ -85,15 +85,21 @@ export function LeadsWorkspace() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-bold text-[#040e26]">Leads CRM</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="font-mono text-[11px] tracking-[0.2em] text-[#C8FF3E] uppercase">
+            // Pipeline &amp; Bookings
+          </span>
+          <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Leads CRM</h1>
+        </div>
+
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs">
+          <div className="surface-card inline-flex rounded-full p-1 text-xs">
             <button
               type="button"
               onClick={() => setView("table")}
-              className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 font-semibold ${
-                view === "table" ? "bg-[#040e26] text-white" : "text-slate-600"
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-all ${
+                view === "table" ? "bg-[#C8FF3E] text-[#0A0A0C]" : "text-muted hover:text-white"
               }`}
             >
               <TableIcon className="h-3.5 w-3.5" /> Table
@@ -101,8 +107,8 @@ export function LeadsWorkspace() {
             <button
               type="button"
               onClick={() => setView("kanban")}
-              className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 font-semibold ${
-                view === "kanban" ? "bg-[#040e26] text-white" : "text-slate-600"
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-all ${
+                view === "kanban" ? "bg-[#C8FF3E] text-[#0A0A0C]" : "text-muted hover:text-white"
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" /> Kanban
@@ -111,15 +117,15 @@ export function LeadsWorkspace() {
 
           <a
             href="/api/admin/leads/export"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-[#040e26]"
+            className="surface-card inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-[#C8FF3E]/60"
           >
-            <Download className="h-3.5 w-3.5" /> Export CSV
+            <Download className="h-3.5 w-3.5 text-[#C8FF3E]" /> Export CSV
           </a>
 
           <button
             type="button"
             onClick={() => setShowNew((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#040e26] px-3.5 py-2 text-xs font-semibold text-white"
+            className="btn-accent inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
           >
             <Plus className="h-3.5 w-3.5" /> Manual Lead
           </button>
@@ -129,14 +135,14 @@ export function LeadsWorkspace() {
       {showNew && (
         <form
           onSubmit={handleCreateManual}
-          className="grid gap-3 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-3"
+          className="surface-card grid gap-3 rounded-2xl p-5 sm:grid-cols-3"
         >
           <input
             required
             placeholder="Prospect Name"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-xs text-white focus:border-[#C8FF3E] focus:outline-none"
           />
           <input
             required
@@ -144,18 +150,18 @@ export function LeadsWorkspace() {
             placeholder="Email"
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-xs text-white focus:border-[#C8FF3E] focus:outline-none"
           />
           <input
             required
-            placeholder="Brief / Notes"
+            placeholder="Project Brief / Notes"
             value={newBrief}
             onChange={(e) => setNewBrief(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-xs text-white focus:border-[#C8FF3E] focus:outline-none"
           />
           <button
             type="submit"
-            className="rounded-lg bg-[#00e5b4] px-4 py-2 text-xs font-semibold text-[#040e26] sm:col-span-3 sm:w-fit"
+            className="btn-accent rounded-full px-5 py-2 text-xs font-semibold sm:col-span-3 sm:w-fit"
           >
             Save Manual Lead
           </button>
@@ -163,18 +169,21 @@ export function LeadsWorkspace() {
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && fetchLeads()}
-          placeholder="Search code, name, email, company..."
-          className="w-72 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
-        />
+        <div className="relative flex-1 sm:max-w-xs">
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && fetchLeads()}
+            placeholder="Search code, name, email, company..."
+            className="surface-card w-full rounded-xl py-2.5 pr-3.5 pl-9 text-xs text-white placeholder:text-neutral-500 focus:border-[#C8FF3E] focus:outline-none"
+          />
+        </div>
         <select
           value={stageFilter}
           onChange={(e) => setStageFilter(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+          className="surface-card rounded-xl px-3.5 py-2.5 font-mono text-xs text-white focus:border-[#C8FF3E] focus:outline-none"
         >
           <option value="">All Stages</option>
           {STAGES.map((s) => (
@@ -186,95 +195,107 @@ export function LeadsWorkspace() {
         <button
           type="button"
           onClick={fetchLeads}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
+          className="surface-card rounded-xl px-4 py-2.5 text-xs font-semibold text-white hover:border-[#C8FF3E]/60"
         >
-          Search
+          Filter
         </button>
       </div>
 
       {loading ? (
-        <p className="text-xs text-slate-500">Loading leads...</p>
+        <p className="font-mono text-xs text-muted">Loading leads from Supabase…</p>
       ) : view === "table" ? (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Ref</th>
-                <th className="px-4 py-3 font-semibold">Prospect</th>
-                <th className="px-4 py-3 font-semibold">Service</th>
-                <th className="px-4 py-3 font-semibold">Budget (USD)</th>
-                <th className="px-4 py-3 font-semibold">Stage</th>
-                <th className="px-4 py-3 font-semibold">Source</th>
-                <th className="px-4 py-3 font-semibold">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {leads.map((l) => (
-                <tr key={l.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono font-semibold text-[#040e26]">
-                    {l.referenceCode}
-                    {l.needsReview && (
-                      <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-800">
-                        Review
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="font-semibold text-[#040e26]">{l.name}</p>
-                    <p className="text-slate-500">{l.email}</p>
-                  </td>
-                  <td className="px-4 py-3 text-slate-600">{l.service?.title || "—"}</td>
-                  <td className="px-4 py-3 text-slate-700">
-                    {l.budgetMinUsd != null ? `$${l.budgetMinUsd.toLocaleString()}+` : "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <select
-                      value={l.stage}
-                      onChange={(e) => handleStageChange(l.id, e.target.value as LeadStage)}
-                      className="rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium"
-                    >
-                      {STAGES.map((st) => (
-                        <option key={st} value={st}>
-                          {st}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="px-4 py-3 text-slate-500">{l.source}</td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/admin/leads/${l.id}`}
-                      className="font-semibold text-[#0ea5e9] hover:underline"
-                    >
-                      Detail →
-                    </Link>
-                  </td>
+        <div className="surface-card overflow-hidden rounded-2xl">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-subtle bg-white/[0.02] font-mono text-[10px] tracking-wider text-muted uppercase">
+                <tr>
+                  <th className="px-4 py-3.5">Ref</th>
+                  <th className="px-4 py-3.5">Prospect</th>
+                  <th className="px-4 py-3.5">Service</th>
+                  <th className="px-4 py-3.5">Budget (USD)</th>
+                  <th className="px-4 py-3.5">Stage</th>
+                  <th className="px-4 py-3.5">Source</th>
+                  <th className="px-4 py-3.5 text-right">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {leads.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-8 text-center text-muted">
+                      No leads matching your filters yet.
+                    </td>
+                  </tr>
+                ) : (
+                  leads.map((l) => (
+                    <tr key={l.id} className="transition-colors hover:bg-white/[0.02]">
+                      <td className="px-4 py-3.5 font-mono font-bold text-[#C8FF3E]">
+                        {l.referenceCode}
+                        {l.needsReview && (
+                          <span className="ml-1.5 rounded bg-amber-400/20 px-1.5 py-0.5 text-[9px] text-amber-300">
+                            REVIEW
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <p className="font-semibold text-white">{l.name}</p>
+                        <p className="text-muted">{l.email}</p>
+                      </td>
+                      <td className="px-4 py-3.5 text-muted">{l.service?.title || "—"}</td>
+                      <td className="px-4 py-3.5 font-mono text-emerald-400">
+                        {l.budgetMinUsd != null ? `$${l.budgetMinUsd.toLocaleString()}+` : "—"}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <select
+                          value={l.stage}
+                          onChange={(e) => handleStageChange(l.id, e.target.value as LeadStage)}
+                          className="rounded-lg border border-subtle bg-[#14141a] px-2.5 py-1 font-mono text-[11px] font-semibold text-white focus:border-[#C8FF3E] focus:outline-none"
+                        >
+                          {STAGES.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[11px] text-muted">{l.source}</td>
+                      <td className="px-4 py-3.5 text-right">
+                        <Link
+                          href={`/admin/leads/${l.id}`}
+                          className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#C8FF3E] hover:underline"
+                        >
+                          Open <ArrowUpRight className="h-3 w-3" />
+                        </Link>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
         <div className="grid gap-4 overflow-x-auto md:grid-cols-3 lg:grid-cols-6">
           {STAGES.map((stage) => {
             const col = leads.filter((l) => l.stage === stage);
             return (
-              <div key={stage} className="rounded-xl border border-slate-200 bg-slate-100/70 p-3">
-                <div className="mb-3 flex items-center justify-between text-xs font-bold text-[#040e26]">
-                  <span>{stage}</span>
-                  <span className="rounded-full bg-white px-2 py-0.5">{col.length}</span>
+              <div key={stage} className="surface-card rounded-2xl p-3">
+                <div className="mb-3 flex items-center justify-between font-mono text-[11px] font-bold">
+                  <span className="text-[#C8FF3E]">{stage}</span>
+                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-white">
+                    {col.length}
+                  </span>
                 </div>
                 <div className="space-y-2.5">
                   {col.map((l) => (
                     <Link
                       key={l.id}
                       href={`/admin/leads/${l.id}`}
-                      className="block rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-xs hover:border-[#040e26]"
+                      className="block rounded-xl border border-subtle bg-black/35 p-3 text-xs transition-all hover:border-[#C8FF3E]/60"
                     >
-                      <p className="font-mono text-[10px] text-slate-500">{l.referenceCode}</p>
-                      <p className="mt-1 font-semibold text-[#040e26]">{l.name}</p>
+                      <p className="font-mono text-[10px] text-[#C8FF3E]">{l.referenceCode}</p>
+                      <p className="mt-1 font-semibold text-white">{l.name}</p>
                       {l.budgetMinUsd != null && (
-                        <p className="mt-1 text-[11px] font-medium text-emerald-700">
+                        <p className="mt-1 font-mono text-[11px] text-emerald-400">
                           ${l.budgetMinUsd.toLocaleString()}+
                         </p>
                       )}
