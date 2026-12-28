@@ -1,14 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Lock } from "lucide-react";
-import { createBrowserSupabase } from "@/lib/supabase/client";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -19,19 +16,26 @@ export default function AdminLoginPage() {
     setError(null);
     setLoading(true);
     try {
-      const supabase = createBrowserSupabase();
-      const { error: signInErr } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(),
-        password,
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+        }),
       });
-      if (signInErr) {
-        setError(signInErr.message || "Invalid email or password.");
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.error || "Invalid email or password.");
         return;
       }
-      router.push("/admin");
-      router.refresh();
+
+      // Hard navigation guarantees fresh Supabase SSR cookies are sent immediately on Vercel
+      window.location.assign("/admin");
     } catch {
-      setError("Could not reach authentication service.");
+      setError("Network error while signing in. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -63,7 +67,7 @@ export default function AdminLoginPage() {
         </div>
 
         {error && (
-          <div className="mt-6 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+          <div className="mt-6 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs leading-relaxed text-red-300">
             {error}
           </div>
         )}
