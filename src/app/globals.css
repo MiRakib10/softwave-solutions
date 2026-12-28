@@ -322,9 +322,9 @@ h1, h2, h3, h4, .font-display {
   animation: swProgressBar 15s linear forwards;
 }
 
-.sw-progress-fill-8s {
+.sw-progress-fill-5s {
   transform-origin: left center;
-  animation: swProgressBar 8s linear forwards;
+  animation: swProgressBar 5s linear forwards;
 }
 
 /* ==================== LIVE CODE-TO-PRODUCT KEYFRAMES ==================== */

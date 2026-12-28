@@ -253,14 +253,14 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
     return () => window.clearTimeout(timer);
   }, [activeIdx]);
 
-  // Independent 8-second transition cycle for the Softwave Poster spotlights
+  // Independent 5-second transition cycle for the Softwave Poster spotlights
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
     const timer = window.setTimeout(() => {
       setPosterIdx((prev) => (prev + 1) % BLUEPRINTS.length);
-    }, 8000);
+    }, 5000);
 
     return () => window.clearTimeout(timer);
   }, [posterIdx]);
@@ -686,7 +686,7 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
               priority
             />
 
-            {/* Synchronized Glowing Spotlight Target Rings directly over the active poster icons (8s cycle) */}
+            {/* Synchronized Glowing Spotlight Target Rings directly over the active poster icons (5s cycle) */}
             {posterBlueprint.posterTargets.map((target) => (
               <div
                 key={`${posterBlueprint.id}-${target.label}`}
@@ -705,7 +705,7 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
               className="sw-scanline pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-[#C8FF3E]/12 to-transparent"
             />
 
-            {/* Bottom Synchronized Live HUD Overlay inside Poster (8s independent cycle) */}
+            {/* Bottom Synchronized Live HUD Overlay inside Poster (5s independent cycle) */}
             <div className="absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-white/12 bg-[#070b16]/80 px-3.5 py-2.5 backdrop-blur-md sm:inset-x-5 sm:bottom-4 sm:px-4">
               <div key={`poster-hud-${posterBlueprint.id}`} className="sw-text-reveal flex items-center gap-2.5">
                 <span className="relative flex h-2 w-2 shrink-0">
@@ -720,7 +720,7 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
                 </span>
               </div>
 
-              {/* Interactive 4-Dot Poster Rotation Controls (8s fill) */}
+              {/* Interactive 4-Dot Poster Rotation Controls (5s fill) */}
               <div className="ml-auto flex items-center gap-1.5" role="tablist" aria-label="Poster capability spotlight">
                 {BLUEPRINTS.map((bp, idx) => {
                   const isActive = idx === posterIdx;
@@ -739,7 +739,7 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
                       {isActive && (
                         <span
                           key={`poster-prog-${posterIdx}`}
-                          className="sw-progress-fill-8s absolute inset-0 rounded-full bg-[#C8FF3E]"
+                          className="sw-progress-fill-5s absolute inset-0 rounded-full bg-[#C8FF3E]"
                         />
                       )}
                     </button>
