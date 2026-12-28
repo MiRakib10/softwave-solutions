@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { requireAdminPage } from "@/lib/auth/rbac";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { CATEGORY_LABELS, type CaseCategory } from "@/lib/db/constants";
+import { CATEGORY_LABELS, STAGES, type CaseCategory } from "@/lib/db/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -315,6 +315,46 @@ export default async function AdminDashboardPage() {
           </section>
         )}
       </div>
+
+      {/* Pipeline Conversion Funnel Breakdown */}
+      {canSeeLeads && (
+        <section className="surface-card rounded-2xl p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-display text-lg font-bold">Pipeline Stage Breakdown</h2>
+              <p className="text-xs text-muted">Live distribution across all {leads.length} tracked leads</p>
+            </div>
+            <span className="font-mono text-[10px] tracking-widest text-[#C8FF3E] uppercase">
+              LIVE SUPABASE
+            </span>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {STAGES.map((stage) => {
+              const count = leads.filter((l) => l.stage === stage).length;
+              const pct = leads.length > 0 ? Math.round((count / leads.length) * 100) : 0;
+              return (
+                <Link
+                  key={stage}
+                  href={`/admin/leads`}
+                  className="rounded-xl border border-subtle bg-black/25 p-3.5 transition-all hover:border-[#C8FF3E]/50"
+                >
+                  <div className="flex items-center justify-between font-mono text-[10px] text-muted">
+                    <span>{stage}</span>
+                    <span className="text-[#C8FF3E]">{pct}%</span>
+                  </div>
+                  <p className="mt-2 font-display text-2xl font-bold text-white">{count}</p>
+                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full rounded-full bg-[#C8FF3E]"
+                      style={{ width: `${Math.max(count > 0 ? 10 : 0, pct)}%` }}
+                    />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

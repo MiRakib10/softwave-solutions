@@ -2,6 +2,21 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Skip auth refresh on login route & API routes (API handlers validate auth directly)
+  if (pathname === "/admin/login" || pathname.startsWith("/api/")) {
+    return NextResponse.next({ request });
+  }
+
+  // Fast path: if no Supabase auth cookie is present, let the server page redirect immediately
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+  if (!hasAuthCookie) {
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
@@ -27,14 +42,13 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  // Refreshes expired Supabase Auth session cookies cleanly on admin routes
-  if (request.nextUrl.pathname.startsWith("/admin")) {
-    await supabase.auth.getUser();
-  }
+  // Use getSession() in middleware to refresh cookies only when expired (avoids extra network hop on valid tokens;
+  // server components & API routes still enforce verified supabase.auth.getUser() + RLS!)
+  await supabase.auth.getSession();
 
   return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/admin/:path*"],
 };

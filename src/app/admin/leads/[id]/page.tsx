@@ -3,6 +3,11 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, ExternalLink, MessageCircle } from "lucide-react";
 import { requireAdminPage } from "@/lib/auth/rbac";
 import { createServerSupabase } from "@/lib/supabase/server";
+import {
+  LeadDetailInteractive,
+  type ActivityItem,
+} from "@/components/admin/LeadDetailInteractive";
+import type { LeadStage } from "@/lib/db/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -139,26 +144,11 @@ export default async function AdminLeadDetailPage({
           </div>
         </div>
 
-        <div className="surface-card rounded-2xl p-6 text-xs">
-          <h2 className="border-b border-subtle pb-3 font-display text-base font-bold">
-            Activity Timeline
-          </h2>
-          <ul className="mt-4 space-y-3.5">
-            {(activities || []).length === 0 ? (
-              <li className="text-muted">No activities recorded yet.</li>
-            ) : (
-              (activities || []).map((a) => (
-                <li key={a.id} className="border-l-2 border-[#C8FF3E] pl-3.5">
-                  <p className="font-mono text-[11px] font-bold text-[#C8FF3E]">{a.type}</p>
-                  <p className="mt-1 text-slate-200">{a.body}</p>
-                  <p className="mt-1 font-mono text-[10px] text-muted">
-                    {new Date(a.created_at).toUTCString()}
-                  </p>
-                </li>
-              ))
-            )}
-          </ul>
-        </div>
+        <LeadDetailInteractive
+          leadId={lead.id}
+          initialStage={lead.stage as LeadStage}
+          initialActivities={(activities || []) as ActivityItem[]}
+        />
       </div>
     </div>
   );

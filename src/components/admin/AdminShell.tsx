@@ -1,19 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowUpRight,
   Briefcase,
+  Check,
+  Command,
+  Copy,
+  Download,
   FolderKanban,
+  ImagePlus,
   LayoutDashboard,
   LogOut,
   Menu,
   MessageSquare,
   Plus,
+  Search,
   Settings,
   ShieldCheck,
   Users,
@@ -37,9 +43,27 @@ interface AdminShellProps {
 
 export function AdminShell({ admin, badges, signOutAction, children }: AdminShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState("");
+  const [copiedBooking, setCopiedBooking] = useState(false);
 
   const canSeeLeads = admin.role === "OWNER" || admin.role === "ADMIN";
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+        setCmdQuery("");
+      } else if (e.key === "Escape") {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const navItems = [
     { href: "/admin", label: "Overview", icon: LayoutDashboard, show: true, badge: 0 },
@@ -68,6 +92,58 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
     { href: "/admin/settings", label: "Site Settings", icon: Settings, show: canSeeLeads, badge: 0 },
   ].filter((item) => item.show);
 
+  const quickActions = [
+    {
+      id: "new-work",
+      label: "Add New Work with Cover Pic",
+      hint: "/admin/work?new=1",
+      icon: ImagePlus,
+      run: () => router.push("/admin/work?new=1"),
+    },
+    ...navItems.map((item) => ({
+      id: `nav-${item.href}`,
+      label: `Go to ${item.label}`,
+      hint: item.href,
+      icon: item.icon,
+      run: () => router.push(item.href),
+    })),
+    ...(canSeeLeads
+      ? [
+          {
+            id: "export-csv",
+            label: "Export Leads CSV",
+            hint: "Download spreadsheet",
+            icon: Download,
+            run: () => {
+              window.location.href = "/api/admin/leads/export";
+            },
+          },
+        ]
+      : []),
+    {
+      id: "copy-booking",
+      label: "Copy Public Booking Link (#book)",
+      hint: "Clipboard",
+      icon: Copy,
+      run: () => {
+        navigator.clipboard?.writeText(`${window.location.origin}/#book`);
+        setCopiedBooking(true);
+        window.setTimeout(() => setCopiedBooking(false), 2000);
+      },
+    },
+    {
+      id: "live-site",
+      label: "Open Live Website",
+      hint: "/",
+      icon: ArrowUpRight,
+      run: () => window.open("/", "_blank", "noopener,noreferrer"),
+    },
+  ].filter((a) =>
+    cmdQuery.trim()
+      ? `${a.label} ${a.hint}`.toLowerCase().includes(cmdQuery.trim().toLowerCase())
+      : true
+  );
+
   const isActive = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
 
@@ -78,7 +154,7 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
     <div className="flex h-full flex-col justify-between">
       <div>
         <div className="flex h-[72px] items-center justify-between border-b border-subtle px-5">
-          <Link href="/admin" className="flex items-center gap-3">
+          <Link href="/admin" prefetch className="flex items-center gap-3">
             <div className="relative h-9 w-9 overflow-hidden rounded-xl border border-white/15 bg-[#040e26] shadow-inner">
               <Image
                 src="/images/logo-name.png"
@@ -119,6 +195,7 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch
                   onClick={() => setDrawerOpen(false)}
                   className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                     active
@@ -133,9 +210,7 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
                   {item.badge > 0 && (
                     <span
                       className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
-                        active
-                          ? "bg-[#C8FF3E] text-[#0A0A0C]"
-                          : "bg-white/10 text-[#F4F4F0]"
+                        active ? "bg-[#C8FF3E] text-[#0A0A0C]" : "bg-white/10 text-[#F4F4F0]"
                       }`}
                     >
                       {item.badge}
@@ -152,7 +227,7 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
         <div className="rounded-2xl border border-white/10 bg-black/30 p-3.5">
           <div className="flex items-center gap-2 font-mono text-[10px] font-semibold text-[#C8FF3E]">
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span>{admin.role} • SUPABASE LIVE</span>
+            <span>{admin.role} • SIN1 EDGE</span>
           </div>
           <p className="mt-1.5 truncate font-display text-xs font-semibold text-white">
             {admin.name || "Softwave Admin"}
@@ -182,7 +257,6 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
 
   return (
     <div className="flex min-h-screen bg-[#08080a] text-[#F4F4F0]">
-      {/* Mobile Backdrop */}
       {drawerOpen && (
         <div
           onClick={() => setDrawerOpen(false)}
@@ -190,7 +264,6 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
         />
       )}
 
-      {/* Left Sidebar (Desktop sticky + Mobile slide-in) */}
       <aside
         className={`fixed top-0 left-0 z-50 h-screen w-68 shrink-0 border-r border-subtle bg-[#0e0e12] transition-transform duration-200 lg:sticky lg:translate-x-0 ${
           drawerOpen ? "translate-x-0" : "-translate-x-full"
@@ -199,7 +272,6 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
         {sidebarContent}
       </aside>
 
-      {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="glass-nav sticky top-0 z-30 flex h-[72px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
@@ -219,14 +291,32 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            {/* Command Palette Quick-Launcher Trigger */}
+            <button
+              type="button"
+              onClick={() => {
+                setCmdOpen(true);
+                setCmdQuery("");
+              }}
+              className="surface-card hidden items-center gap-2 rounded-full px-3.5 py-2 text-xs text-muted transition-colors hover:border-[#C8FF3E]/50 hover:text-white md:inline-flex"
+            >
+              <Search className="h-3.5 w-3.5 text-[#C8FF3E]" />
+              <span>Quick Actions…</span>
+              <kbd className="inline-flex items-center gap-0.5 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-white">
+                <Command className="h-2.5 w-2.5" />K
+              </kbd>
+            </button>
+
             <Link
               href="/admin/work?new=1"
+              prefetch
               className="btn-accent inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold sm:px-4"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Our Work</span>
             </Link>
+
             <Link
               href="/"
               target="_blank"
@@ -241,6 +331,72 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
 
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
+
+      {/* Copied Booking Toast */}
+      {copiedBooking && (
+        <div className="fixed right-5 bottom-5 z-[130] flex items-center gap-2 rounded-2xl border border-[#C8FF3E]/50 bg-[#121417] px-4 py-3 text-xs font-medium text-white shadow-2xl">
+          <Check className="h-4 w-4 text-[#C8FF3E]" />
+          <span>Booking link copied to clipboard!</span>
+        </div>
+      )}
+
+      {/* CMD+K COMMAND PALETTE */}
+      {cmdOpen && (
+        <div
+          onClick={() => setCmdOpen(false)}
+          className="fixed inset-0 z-[120] flex items-start justify-center bg-black/75 p-4 pt-24 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="surface-card w-full max-w-lg overflow-hidden rounded-2xl shadow-2xl"
+          >
+            <div className="flex items-center gap-3 border-b border-subtle px-4 py-3">
+              <Search className="h-4 w-4 text-[#C8FF3E]" />
+              <input
+                autoFocus
+                type="text"
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                placeholder="Jump to page or run action…"
+                className="flex-1 bg-transparent text-sm text-white placeholder:text-neutral-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setCmdOpen(false)}
+                className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-muted"
+              >
+                ESC
+              </button>
+            </div>
+            <div className="max-h-80 overflow-y-auto p-2">
+              {quickActions.length === 0 ? (
+                <p className="p-4 text-center text-xs text-muted">No matching actions.</p>
+              ) : (
+                quickActions.map((act) => {
+                  const Icon = act.icon;
+                  return (
+                    <button
+                      key={act.id}
+                      type="button"
+                      onClick={() => {
+                        setCmdOpen(false);
+                        act.run();
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs transition-colors hover:bg-[#C8FF3E]/12"
+                    >
+                      <span className="flex items-center gap-3 font-medium text-white">
+                        <Icon className="h-4 w-4 text-[#C8FF3E]" />
+                        {act.label}
+                      </span>
+                      <span className="font-mono text-[10px] text-muted">{act.hint}</span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

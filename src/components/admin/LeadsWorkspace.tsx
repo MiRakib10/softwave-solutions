@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Download, LayoutGrid, Plus, Search, Table as TableIcon } from "lucide-react";
 import { STAGES, type LeadStage } from "@/lib/db/constants";
 
-interface LeadRow {
+export interface LeadRow {
   id: string;
   referenceCode: string;
   source: string;
@@ -21,12 +21,12 @@ interface LeadRow {
   createdAt: string;
 }
 
-export function LeadsWorkspace() {
-  const [leads, setLeads] = useState<LeadRow[]>([]);
+export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[] }) {
+  const [leads, setLeads] = useState<LeadRow[]>(initialLeads);
   const [view, setView] = useState<"table" | "kanban">("table");
   const [q, setQ] = useState("");
   const [stageFilter, setStageFilter] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialLeads.length === 0);
   const [showNew, setShowNew] = useState(false);
 
   const [newName, setNewName] = useState("");
@@ -47,18 +47,37 @@ export function LeadsWorkspace() {
   };
 
   useEffect(() => {
-    fetchLeads();
+    if (initialLeads.length === 0) {
+      fetchLeads();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stageFilter]);
+  }, []);
+
+  const visibleLeads = leads.filter((l) => {
+    if (stageFilter && l.stage !== stageFilter) return false;
+    if (q.trim()) {
+      const needle = q.trim().toLowerCase();
+      return (
+        l.referenceCode.toLowerCase().includes(needle) ||
+        l.name.toLowerCase().includes(needle) ||
+        l.email.toLowerCase().includes(needle) ||
+        (l.company || "").toLowerCase().includes(needle)
+      );
+    }
+    return true;
+  });
 
   const handleStageChange = async (id: string, stage: LeadStage) => {
+    const prevLead = leads.find((l) => l.id === id);
+    // Optimistic 0ms update
+    setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, stage } : l)));
     const res = await fetch(`/api/admin/leads/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ stage }),
     });
-    if (res.ok) {
-      setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, stage } : l)));
+    if (!res.ok && prevLead) {
+      setLeads((prev) => prev.map((l) => (l.id === id ? prevLead : l)));
     }
   };
 
@@ -219,14 +238,14 @@ export function LeadsWorkspace() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {leads.length === 0 ? (
+                {visibleLeads.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-muted">
                       No leads matching your filters yet.
                     </td>
                   </tr>
                 ) : (
-                  leads.map((l) => (
+                  visibleLeads.map((l) => (
                     <tr key={l.id} className="transition-colors hover:bg-white/[0.02]">
                       <td className="px-4 py-3.5 font-mono font-bold text-[#C8FF3E]">
                         {l.referenceCode}
@@ -276,7 +295,7 @@ export function LeadsWorkspace() {
       ) : (
         <div className="grid gap-4 overflow-x-auto md:grid-cols-3 lg:grid-cols-6">
           {STAGES.map((stage) => {
-            const col = leads.filter((l) => l.stage === stage);
+            const col = visibleLeads.filter((l) => l.stage === stage);
             return (
               <div key={stage} className="surface-card rounded-2xl p-3">
                 <div className="mb-3 flex items-center justify-between font-mono text-[11px] font-bold">

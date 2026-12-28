@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { NextRequest, NextResponse } from "next/server";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -13,7 +14,7 @@ export interface AuthenticatedAdmin {
   role: UserRole;
 }
 
-export async function getCurrentAdmin(): Promise<AuthenticatedAdmin | null> {
+export const getCurrentAdmin = cache(async (): Promise<AuthenticatedAdmin | null> => {
   try {
     const supabase = await createServerSupabase();
     const {
@@ -39,7 +40,7 @@ export async function getCurrentAdmin(): Promise<AuthenticatedAdmin | null> {
   } catch {
     return null;
   }
-}
+});
 
 export async function requireAdminPage(allowedRoles: UserRole[]): Promise<AuthenticatedAdmin> {
   const admin = await getCurrentAdmin();

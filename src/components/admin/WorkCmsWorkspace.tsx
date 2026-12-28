@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import {
   ArrowUpRight,
   CheckCircle2,
+  Copy,
   Eye,
   EyeOff,
   ImagePlus,
@@ -264,6 +265,13 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
 
   const togglePublish = async (item: AdminWorkItem) => {
     const nextStatus: CaseStatus = item.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
+    // Optimistic 0ms update for instant responsiveness
+    setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, status: nextStatus } : it)));
+    showToast(
+      nextStatus === "PUBLISHED"
+        ? `"${item.title}" is now LIVE on the website.`
+        : `"${item.title}" moved to Draft.`
+    );
     try {
       const res = await fetch(`/api/admin/work/${item.id}`, {
         method: "PATCH",
@@ -272,16 +280,20 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
         body: JSON.stringify({ status: nextStatus }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) return;
+      if (!res.ok) {
+        setItems((prev) => prev.map((it) => (it.id === item.id ? item : it)));
+        return;
+      }
       setItems((prev) => prev.map((it) => (it.id === item.id ? json.data : it)));
-      showToast(
-        nextStatus === "PUBLISHED"
-          ? `"${item.title}" is now LIVE on the website.`
-          : `"${item.title}" moved to Draft.`
-      );
     } catch {
-      // ignore
+      setItems((prev) => prev.map((it) => (it.id === item.id ? item : it)));
     }
+  };
+
+  const copyLiveLink = (slug: string) => {
+    const fullUrl = `${window.location.origin}/work/${slug}`;
+    navigator.clipboard?.writeText(fullUrl);
+    showToast(`Copied live link: /work/${slug}`);
   };
 
   const confirmDelete = async () => {
@@ -547,14 +559,24 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                   </div>
 
                   {item.status === "PUBLISHED" && (
-                    <Link
-                      href={`/work/${item.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#C8FF3E] hover:underline"
-                    >
-                      Live <ArrowUpRight className="h-3 w-3" />
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => copyLiveLink(item.slug)}
+                        title="Copy shareable project URL"
+                        className="inline-flex items-center rounded-lg border border-subtle bg-white/[0.03] p-1.5 text-muted transition-colors hover:border-[#C8FF3E]/50 hover:text-[#C8FF3E]"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </button>
+                      <Link
+                        href={`/work/${item.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#C8FF3E] hover:underline"
+                      >
+                        Live <ArrowUpRight className="h-3 w-3" />
+                      </Link>
+                    </div>
                   )}
                 </div>
               </div>
