@@ -7,6 +7,9 @@ import {
   DollarSign,
   FolderKanban,
   ImagePlus,
+  Mail,
+  MessageCircle,
+  Phone,
   Plus,
   Users,
 } from "lucide-react";
@@ -240,37 +243,87 @@ export default async function AdminDashboardPage() {
               </div>
             ) : (
               <div className="mt-4 space-y-2.5">
-                {leads.slice(0, 6).map((l) => (
-                  <Link
-                    key={String(l.id)}
-                    href={`/admin/leads/${String(l.id)}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-subtle bg-black/25 p-3.5 text-xs transition-all hover:border-[#18E0C0]/50"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-white">
-                        <span className="mr-2 font-mono text-[#18E0C0]">
-                          {String(l.reference_code)}
-                        </span>
-                        {String(l.name)}
-                      </p>
-                      <p className="truncate text-muted">
-                        {l.company ? `${String(l.company)} • ` : ""}
-                        {String(l.email)}
-                      </p>
-                      {Boolean(l.phone) && (
-                        <p className="mt-1 truncate font-mono text-[11px] text-[#25D366]">
-                          WhatsApp / Phone: {String(l.phone)}
-                        </p>
-                      )}
+                {leads.slice(0, 6).map((l) => {
+                  const phoneStr = l.phone ? String(l.phone) : "";
+                  const phoneDigits = phoneStr.replace(/\D/g, "");
+                  const firstName = String(l.name).split(" ")[0];
+                  const refCode = String(l.reference_code);
+                  const emailStr = String(l.email);
+                  const waHref = phoneDigits
+                    ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
+                        `Hi ${firstName}, this is Softwave Solutions following up on your booking ${refCode}.`
+                      )}`
+                    : null;
+                  const mailHref = `mailto:${emailStr}?subject=${encodeURIComponent(
+                    `Re: Softwave Solutions Consultation (${refCode})`
+                  )}&body=${encodeURIComponent(
+                    `Hi ${firstName},\n\nThank you for booking a consultation with Softwave Solutions (${refCode}). We reviewed your project brief and would love to connect.\n\nBest regards,\nSoftwave Solutions`
+                  )}`;
+
+                  return (
+                    <div
+                      key={String(l.id)}
+                      className="rounded-xl border border-subtle bg-black/25 p-3.5 text-xs transition-all hover:border-[#18E0C0]/50"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <Link href={`/admin/leads/${String(l.id)}`} className="min-w-0 flex-1">
+                          <p className="truncate font-semibold text-white hover:text-[#18E0C0]">
+                            <span className="mr-2 font-mono text-[#18E0C0]">{refCode}</span>
+                            {String(l.name)}
+                          </p>
+                          <p className="truncate text-muted">
+                            {l.company ? `${String(l.company)} • ` : ""}
+                            {emailStr}
+                          </p>
+                          {phoneStr && (
+                            <p className="mt-1 truncate font-mono text-[11px] text-[#25D366]">
+                              {phoneStr}
+                            </p>
+                          )}
+                        </Link>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <span className="rounded-full border border-[#18E0C0]/30 bg-[#18E0C0]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#18E0C0]">
+                            {String(l.stage)}
+                          </span>
+                          <Link
+                            href={`/admin/leads/${String(l.id)}`}
+                            aria-label={`Open lead ${refCode}`}
+                            className="rounded-lg p-1 text-muted hover:bg-white/5 hover:text-[#18E0C0]"
+                          >
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
+                      </div>
+
+                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-white/5 pt-2.5">
+                        {phoneStr && (
+                          <a
+                            href={`tel:${phoneStr}`}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#18E0C0]/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#18E0C0] hover:bg-[#18E0C0]/25"
+                          >
+                            <Phone className="h-2.5 w-2.5" /> Call Direct
+                          </a>
+                        )}
+                        {waHref && (
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 rounded-full bg-[#25D366]/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#25D366] hover:bg-[#25D366]/25"
+                          >
+                            <MessageCircle className="h-2.5 w-2.5" /> WhatsApp
+                          </a>
+                        )}
+                        <a
+                          href={mailHref}
+                          className="inline-flex items-center gap-1 rounded-full bg-[#22B8F6]/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#22B8F6] hover:bg-[#22B8F6]/25"
+                        >
+                          <Mail className="h-2.5 w-2.5" /> Email
+                        </a>
+                      </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2.5">
-                      <span className="rounded-full border border-[#18E0C0]/30 bg-[#18E0C0]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#18E0C0]">
-                        {String(l.stage)}
-                      </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
-                    </div>
-                  </Link>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>

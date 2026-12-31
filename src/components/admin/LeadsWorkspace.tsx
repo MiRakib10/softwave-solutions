@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Download, LayoutGrid, MessageCircle, Phone, Plus, Search, Table as TableIcon } from "lucide-react";
+import { ArrowUpRight, Download, LayoutGrid, Mail, MessageCircle, Phone, Plus, Search, Table as TableIcon } from "lucide-react";
 import { STAGES, type LeadStage } from "@/lib/db/constants";
 
 export interface LeadRow {
@@ -242,7 +242,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                 <tr>
                   <th className="px-4 py-3.5">Ref</th>
                   <th className="px-4 py-3.5">Prospect</th>
-                  <th className="px-4 py-3.5">Phone / WhatsApp</th>
+                  <th className="px-4 py-3.5">Contact &amp; Quick Actions</th>
                   <th className="px-4 py-3.5">Service</th>
                   <th className="px-4 py-3.5">Budget (USD)</th>
                   <th className="px-4 py-3.5">Stage</th>
@@ -260,11 +260,17 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                 ) : (
                   visibleLeads.map((l) => {
                     const digits = (l.phone || "").replace(/\D/g, "");
+                    const firstName = l.name.split(" ")[0];
                     const waUrl = digits
                       ? `https://wa.me/${digits}?text=${encodeURIComponent(
-                          `Hi ${l.name.split(" ")[0]}, this is Softwave Solutions following up on your booking ${l.referenceCode}.`
+                          `Hi ${firstName}, this is Softwave Solutions following up on your booking ${l.referenceCode}.`
                         )}`
                       : null;
+                    const mailUrl = `mailto:${l.email}?subject=${encodeURIComponent(
+                      `Re: Softwave Solutions Consultation (${l.referenceCode})`
+                    )}&body=${encodeURIComponent(
+                      `Hi ${firstName},\n\nThank you for booking a consultation with Softwave Solutions (${l.referenceCode}). We reviewed your project brief and would love to connect.\n\nBest regards,\nSoftwave Solutions`
+                    )}`;
                     return (
                     <tr key={l.id} className="transition-colors hover:bg-white/[0.02]">
                       <td className="px-4 py-3.5 font-mono font-bold text-[#18E0C0]">
@@ -283,29 +289,41 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                         </p>
                       </td>
                       <td className="px-4 py-3.5">
-                        {l.phone ? (
-                          <div className="flex flex-col gap-1">
-                            <a
-                              href={`tel:${l.phone}`}
-                              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-white hover:text-[#18E0C0]"
-                            >
-                              <Phone className="h-3 w-3 text-[#18E0C0]" />
+                        <div className="flex flex-col gap-1.5">
+                          {l.phone ? (
+                            <span className="font-mono text-[11px] font-semibold text-white">
                               {l.phone}
-                            </a>
+                            </span>
+                          ) : (
+                            <span className="font-mono text-[10px] text-muted">No phone</span>
+                          )}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {l.phone && (
+                              <a
+                                href={`tel:${l.phone}`}
+                                className="inline-flex items-center gap-1 rounded-full bg-[#18E0C0]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#18E0C0] hover:bg-[#18E0C0]/25"
+                              >
+                                <Phone className="h-2.5 w-2.5" /> Call
+                              </a>
+                            )}
                             {waUrl && (
                               <a
                                 href={waUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex w-fit items-center gap-1 rounded-full bg-[#25D366]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#25D366] hover:bg-[#25D366]/25"
+                                className="inline-flex items-center gap-1 rounded-full bg-[#25D366]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#25D366] hover:bg-[#25D366]/25"
                               >
                                 <MessageCircle className="h-2.5 w-2.5" /> WhatsApp
                               </a>
                             )}
+                            <a
+                              href={mailUrl}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#22B8F6]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#22B8F6] hover:bg-[#22B8F6]/25"
+                            >
+                              <Mail className="h-2.5 w-2.5" /> Email
+                            </a>
                           </div>
-                        ) : (
-                          <span className="text-muted">—</span>
-                        )}
+                        </div>
                       </td>
                       <td className="px-4 py-3.5 text-muted">{l.service?.title || "—"}</td>
                       <td className="px-4 py-3.5 font-mono text-emerald-400">
@@ -354,26 +372,66 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                   </span>
                 </div>
                 <div className="space-y-2.5">
-                  {col.map((l) => (
-                    <Link
-                      key={l.id}
-                      href={`/admin/leads/${l.id}`}
-                      className="block rounded-xl border border-subtle bg-black/35 p-3 text-xs transition-all hover:border-[#18E0C0]/60"
-                    >
-                      <p className="font-mono text-[10px] text-[#18E0C0]">{l.referenceCode}</p>
-                      <p className="mt-1 font-semibold text-white">{l.name}</p>
-                      {l.phone && (
-                        <p className="mt-1 truncate font-mono text-[10px] text-[#25D366]">
-                          {l.phone}
-                        </p>
-                      )}
-                      {l.budgetMinUsd != null && (
-                        <p className="mt-1 font-mono text-[11px] text-emerald-400">
-                          ${l.budgetMinUsd.toLocaleString()}+
-                        </p>
-                      )}
-                    </Link>
-                  ))}
+                  {col.map((l) => {
+                    const digits = (l.phone || "").replace(/\D/g, "");
+                    const waUrl = digits ? `https://wa.me/${digits}` : null;
+                    const mailUrl = `mailto:${l.email}?subject=${encodeURIComponent(
+                      `Re: Softwave Solutions Consultation (${l.referenceCode})`
+                    )}`;
+                    return (
+                      <div
+                        key={l.id}
+                        className="rounded-xl border border-subtle bg-black/35 p-3 text-xs transition-all hover:border-[#18E0C0]/60"
+                      >
+                        <Link href={`/admin/leads/${l.id}`} className="block">
+                          <p className="font-mono text-[10px] text-[#18E0C0]">{l.referenceCode}</p>
+                          <p className="mt-1 font-semibold text-white hover:text-[#18E0C0]">
+                            {l.name}
+                          </p>
+                          <p className="mt-0.5 truncate text-[10px] text-muted">{l.email}</p>
+                          {l.phone && (
+                            <p className="mt-1 truncate font-mono text-[10px] text-[#25D366]">
+                              {l.phone}
+                            </p>
+                          )}
+                          {l.budgetMinUsd != null && (
+                            <p className="mt-1 font-mono text-[11px] text-emerald-400">
+                              ${l.budgetMinUsd.toLocaleString()}+
+                            </p>
+                          )}
+                        </Link>
+                        <div className="mt-2 flex flex-wrap gap-1 border-t border-white/5 pt-2">
+                          {l.phone && (
+                            <a
+                              href={`tel:${l.phone}`}
+                              title={`Call ${l.phone}`}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#18E0C0]/15 px-2 py-0.5 font-mono text-[9px] font-semibold text-[#18E0C0] hover:bg-[#18E0C0]/25"
+                            >
+                              <Phone className="h-2.5 w-2.5" /> Call
+                            </a>
+                          )}
+                          {waUrl && (
+                            <a
+                              href={waUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              title="WhatsApp"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#25D366]/15 px-2 py-0.5 font-mono text-[9px] font-semibold text-[#25D366] hover:bg-[#25D366]/25"
+                            >
+                              <MessageCircle className="h-2.5 w-2.5" /> WA
+                            </a>
+                          )}
+                          <a
+                            href={mailUrl}
+                            title={`Email ${l.email}`}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#22B8F6]/15 px-2 py-0.5 font-mono text-[9px] font-semibold text-[#22B8F6] hover:bg-[#22B8F6]/25"
+                          >
+                            <Mail className="h-2.5 w-2.5" /> Email
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             );

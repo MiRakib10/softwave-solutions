@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, ExternalLink, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, Calendar, ExternalLink, Mail, MessageCircle, Phone } from "lucide-react";
 import { requireAdminPage } from "@/lib/auth/rbac";
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
@@ -39,11 +39,17 @@ export default async function AdminLeadDetailPage({
   ]);
 
   const phoneDigits = typeof lead.phone === "string" ? lead.phone.replace(/\D/g, "") : "";
+  const firstName = lead.name.split(" ")[0];
   const waHref = phoneDigits
     ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
-        `Hi ${lead.name.split(" ")[0]}, this is Softwave Solutions following up on ${lead.reference_code}.`
+        `Hi ${firstName}, this is Softwave Solutions following up on ${lead.reference_code}.`
       )}`
     : null;
+  const mailHref = `mailto:${lead.email}?subject=${encodeURIComponent(
+    `Re: Softwave Solutions Consultation (${lead.reference_code})`
+  )}&body=${encodeURIComponent(
+    `Hi ${firstName},\n\nThank you for booking a consultation with Softwave Solutions (${lead.reference_code}). We reviewed your project brief and would love to connect.\n\nBest regards,\nSoftwave Solutions`
+  )}`;
 
   return (
     <div className="space-y-6">
@@ -60,16 +66,32 @@ export default async function AdminLeadDetailPage({
             <span className="ml-1 font-mono text-lg text-[#18E0C0]">{lead.reference_code}</span>
           </h1>
         </div>
-        {waHref && (
+        <div className="flex flex-wrap items-center gap-2.5">
+          {lead.phone && (
+            <a
+              href={`tel:${lead.phone}`}
+              className="btn-accent inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold"
+            >
+              <Phone className="h-4 w-4" /> Call Direct
+            </a>
+          )}
+          {waHref && (
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-[#04101C] transition-colors hover:bg-[#32e074]"
+            >
+              <MessageCircle className="h-4 w-4" /> WhatsApp
+            </a>
+          )}
           <a
-            href={waHref}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-2.5 text-xs font-semibold text-black hover:bg-emerald-400"
+            href={mailHref}
+            className="inline-flex items-center gap-2 rounded-full border border-[#22B8F6]/40 bg-[#22B8F6]/15 px-4 py-2.5 text-xs font-semibold text-[#22B8F6] transition-colors hover:bg-[#22B8F6]/25"
           >
-            <MessageCircle className="h-4 w-4" /> WhatsApp Follow-Up
+            <Mail className="h-4 w-4" /> Send Email
           </a>
-        )}
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -77,23 +99,31 @@ export default async function AdminLeadDetailPage({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-subtle bg-black/25 p-3.5">
               <p className="font-mono text-[10px] text-muted uppercase">Email</p>
-              <a
-                href={`mailto:${lead.email}`}
-                className="mt-1 block font-semibold text-white hover:text-[#18E0C0]"
-              >
-                {lead.email}
-              </a>
+              <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                <a
+                  href={mailHref}
+                  className="font-semibold text-white hover:text-[#22B8F6]"
+                >
+                  {lead.email}
+                </a>
+                <a
+                  href={mailHref}
+                  className="inline-flex items-center gap-1 rounded-full bg-[#22B8F6]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#22B8F6] hover:bg-[#22B8F6]/25"
+                >
+                  <Mail className="h-3 w-3" /> Email
+                </a>
+              </div>
             </div>
             <div className="rounded-xl border border-subtle bg-black/25 p-3.5">
               <p className="font-mono text-[10px] text-muted uppercase">Phone / WhatsApp</p>
               {lead.phone ? (
-                <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <span className="font-mono font-semibold text-white">{lead.phone}</span>
                   <a
                     href={`tel:${lead.phone}`}
-                    className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#25D366] hover:underline"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#18E0C0]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#18E0C0] hover:bg-[#18E0C0]/25"
                   >
-                    <Phone className="h-3.5 w-3.5" />
-                    {lead.phone}
+                    <Phone className="h-3 w-3" /> Call Direct
                   </a>
                   {waHref && (
                     <a
@@ -102,7 +132,7 @@ export default async function AdminLeadDetailPage({
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 rounded-full bg-[#25D366]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#25D366] hover:bg-[#25D366]/25"
                     >
-                      <MessageCircle className="h-3 w-3" /> Chat
+                      <MessageCircle className="h-3 w-3" /> WhatsApp
                     </a>
                   )}
                 </div>
