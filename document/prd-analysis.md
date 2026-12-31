@@ -1,14 +1,14 @@
-# PRD & Architecture Evolution Analysis — v2.2
-## Softwave Solutions — v1.0 Draft → v1.1 MongoDB → v2.0 Supabase → v2.1 Admin OS → v2.2 Brand, Motion & UX Refinement
+# PRD & Architecture Evolution Analysis — v2.3
+## Softwave Solutions — v1.0 Draft → v2.1 Admin OS → v2.2 Brand & Motion → v2.3 Booking & Direct CRM Outreach
 
 | Field | Details |
 | :--- | :--- |
-| **Version** | 2.2 (Live Production Verified on `https://softwave-solutions.vercel.app`) |
+| **Version** | 2.3 (Live Production Verified on `https://softwave-solutions.vercel.app`) |
 | **Purpose** | Documents every architectural defect, UX/UI refinement, and Vercel deployment pitfall caught and resolved through live production verification. |
 
 ---
 
-## 1. Major Issues Resolved (v1.0 → v2.2)
+## 1. Major Issues Resolved (v1.0 → v2.3)
 
 | Issue / Bottleneck | Impact | Final Resolution (v2.2) |
 | :--- | :--- | :--- |
@@ -21,6 +21,8 @@
 | **Off-Brand Cyber-Lime & Light Mode Contrast Issues (v2.1 → v2.2)** | `#C8FF3E` clashed with Softwave's sea-green/blue logo and lost contrast against white surfaces in Light Mode. | Migrated all 20+ source files to **Sea-Green (`#18E0C0`) & Ocean-Blue (`#22B8F6`)** in Dark Mode and **Deep Sea-Teal (`#0A8A7D`) & Ocean-Blue (`#0284C7`)** in Light Mode with `.always-dark` isolation for poster/cover art. |
 | **Hero Visual Competition & Missing Digital Marketing (v2.1 → v2.2)** | Code-typing panel competed visually with the capabilities poster, and the 2×4 poster lacked Digital Marketing. | Removed the top code block, upgraded poster to a **3×3 9-capability layout** including **Digital Marketing**, and tightened the synchronized Hero + Poster cycle to **4 seconds (`4000ms`)**. |
 | **Flat Below-Hero Background & Redundant Live Chat (v2.1 → v2.2)** | Below-hero sections had static solid backgrounds, and dual WhatsApp + Live Chat floating buttons split user attention. | Added full-viewport **Futuristic Technology Digital Abstract Background** (`AmbientBackdrop.tsx`) alongside the upgraded Hero wave canvas; removed Live Chat UI and upgraded the floating CTA to **WhatsApp "Free Consultation"** with the official `#25D366` logo. |
+| **Production `"Bot verification failed."` & Unset Token Secret (v2.2 → v2.3)** | `verifyTurnstileToken()` hard-failed in production when `TURNSTILE_SECRET_KEY` wasn't set, and `getConfirmationSecret()` threw `500` when `CONFIRMATION_TOKEN_SECRET` was unset. | Made Turnstile gracefully allow client tokens until real Cloudflare keys are added, added deterministic fallback signing in `tokens.ts`, enforced same-origin CSRF on `/api/intake`, and resolved `confirmationUrl` from live origin. |
+| **Missing Phone/WhatsApp & Direct Outreach in Admin CRM (v2.2 → v2.3)** | Local BD phone formats (`01XXXXXXXXX`) were dropped on submit, and Admin Dashboard/CRM/Lead Detail views did not display phone numbers or 1-click Call/Email buttons. | Auto-normalized local & international phone numbers on intake, surfaced `phone` across all Admin queries & search, and added 1-click **Call Direct (`tel:`)**, **WhatsApp (`wa.me`)**, and **Send Email (`mailto:`)** actions across Dashboard, Table, Kanban, and Lead Detail. |
 
 ---
 

@@ -1,12 +1,16 @@
-# Product Requirements Document (PRD) — v2.2
+# Product Requirements Document (PRD) — v2.3
 ## Softwave Solutions — Digital Engineering & AI Studio Platform
 
 | Field | Details |
 | :--- | :--- |
-| **Version** | 2.2 (Live Production Release on Vercel `sin1` + Supabase `ap-southeast-1`) |
+| **Version** | 2.3 (Live Production Release on Vercel `sin1` + Supabase `ap-southeast-1`) |
 | **Live Production URL** | `https://softwave-solutions.vercel.app` (GitHub: `MiRakib10/softwave-solutions`) |
 | **Target Stack** | Next.js 15 (App Router), TypeScript, Tailwind CSS v4, **Supabase** (PostgreSQL 17, Auth Email/Password, Storage `portfolio-media`, RLS), `@supabase/ssr`, Vercel (`sin1`), Resend, Upstash Redis, Cloudflare Turnstile |
 | **Document Map** | **This PRD is the source of truth for requirements.** [design.md](./design.md) owns UI/UX & visual tokens, [architecture.md](./architecture.md) owns technical design, [database.md](./database.md) owns Postgres/Storage/RLS schema, and [api-spec.md](./api-spec.md) owns API contracts. |
+
+### Changelog v2.2 → v2.3
+- **Production Booking Reliability Fix (`POST /api/intake`):** Resolved production `"Bot verification failed."` blocker by making Turnstile verification gracefully allow client tokens until real `TURNSTILE_SECRET_KEY` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY` are configured, added a deterministic fallback secret in `signConfirmationToken()`, enforced same-origin CSRF origin validation, resolved production `confirmationUrl` dynamically, and normalized local BD (`01XXXXXXXXX` → `+8801XXXXXXXXX`) & international phone numbers so booked phone numbers never drop.
+- **Direct Client Outreach Across Admin CRM (Call Direct, WhatsApp & Email):** Added client **Phone / WhatsApp** display and 1-click **Call Direct (`tel:`)**, **WhatsApp (`wa.me` pre-filled)**, and **Send Email (`mailto:` pre-filled with ref code & greeting)** actions across `/admin` (Recent Leads), `/admin/leads` (Contact & Quick Actions table column + Kanban cards + phone search + Manual Lead phone input), and `/admin/leads/[id]` (header action bar + dedicated Phone/WhatsApp, Email, and Company cards).
 
 ### Changelog v2.1 → v2.2
 - **Logo-Aligned Sea-Green & Ocean-Blue Dual Theme:** Replaced all legacy cyber-lime (`#C8FF3E`) accents across public & admin surfaces with **Sea-Green (`#18E0C0`)** & **Ocean-Blue (`#22B8F6`)** on Obsidian-Navy (`#070B12`), plus full WCAG-compliant **Light Mode** (`#F4F8FC` canvas, Deep Sea-Teal `#0A8A7D`, Ocean-Blue `#0284C7`, `.always-dark` frame isolation).
@@ -50,8 +54,8 @@ Softwave Solutions' production platform unites:
 | Route | Roles | Purpose |
 | :--- | :--- | :--- |
 | `/admin/login` | Public | Manual email & password login via server-side `POST /api/admin/login` (sets Supabase SSR cookies + hard redirect to `/admin`). |
-| `/admin` | `OWNER`, `ADMIN`, `EDITOR` | Executive dashboard: Welcome control banner, KPI cards (`Total Leads`, `New & Unread`, `Published Work`, `Active Services`), live visual **Our Work Showcase** thumbnails, Recent Leads & Bookings, and **Pipeline Stage Breakdown** funnel chart. |
-| `/admin/leads`, `/admin/leads/[id]` | `OWNER`, `ADMIN` | Server-preloaded Leads CRM (Table + Kanban, instant client search/filter, optimistic `0ms` stage dropdown, manual lead, formula-safe CSV export) + Lead Detail with interactive Stage Pills, **Internal Notes Composer**, and 1-click WhatsApp follow-up. |
+| `/admin` | `OWNER`, `ADMIN`, `EDITOR` | Executive dashboard: Welcome control banner, KPI cards (`New Leads`, `Active Pipeline`, `Published Work`), live visual **Our Work Showcase** thumbnails, Recent Leads & Bookings (with Phone/WhatsApp + 1-click Call Direct / WhatsApp / Email pills), and **Pipeline Stage Breakdown** funnel chart. |
+| `/admin/leads`, `/admin/leads/[id]` | `OWNER`, `ADMIN` | Server-preloaded Leads CRM (Table + Kanban with **Contact & Quick Actions** for Call Direct, WhatsApp & Email, phone search, optimistic `0ms` stage dropdown, manual lead with phone input, formula-safe CSV export) + Lead Detail with header **Call Direct / WhatsApp / Send Email** buttons, dedicated Phone/WhatsApp/Email/Company cards, interactive Stage Pills, and **Internal Notes Composer**. |
 | `/admin/work` | `OWNER`, `ADMIN`, `EDITOR` | Visual **Our Work & Pics CMS**: drag-and-drop cover image upload to Supabase Storage (`portfolio-media`), live preview, external URL & 6 backdrop presets, Add/Edit/Delete modals, optimistic Publish/Draft toggle, and 1-click **Copy Live Link**. |
 | `/admin/services` | `OWNER`, `ADMIN`, `EDITOR` | Interactive Services CMS (Add, Edit, Publish/Hide live on Supabase). |
 | `/admin/settings` | `OWNER`, `ADMIN` | Interactive Global Brand & Contact form + WhatsApp Free Consultation configuration + Admin Accounts viewer (`OWNER`). |
@@ -79,7 +83,7 @@ Softwave Solutions' production platform unites:
 - **FR-3.3 Sanitized Markdown & Metadata:** `react-markdown` + `rehype-sanitize` (zero raw HTML) + dynamic `/work/[slug]/opengraph-image.tsx`.
 
 ### FR-4 Consultation Booking (`#book`) & WhatsApp Free Consultation
-- **FR-4.1 Inline Booking (`POST /api/intake`):** Collects Name, Company, Email, Phone/WhatsApp, Service, Budget, Preferred Date, Meeting Mode, BST Time Slot Pills, Project Brief, and Privacy Consent. Validates with Zod `.strict()`, enforces Upstash Redis IP rate limit (5/hr) + Turnstile, normalizes USD/BDT budgets, inserts into `public.leads` with 6-char `SW-XXXXXX` code, dispatches optional Resend email, and renders inline confirmation.
+- **FR-4.1 Inline Booking (`POST /api/intake`):** Collects Name, Company, Email, Phone/WhatsApp (auto-normalizing local BD `01XXXXXXXXX` → `+8801XXXXXXXXX` and clean international formats), Service, Budget, Preferred Date, Meeting Mode, BST Time Slot Pills, Project Brief, and Privacy Consent. Validates with Zod `.strict()`, same-origin CSRF check, optional Upstash Redis IP rate limit (5/hr), graceful Turnstile verification (active when both keys are configured), normalizes USD/BDT budgets, inserts into `public.leads` with 6-char `SW-XXXXXX` code, signs deterministic confirmation tokens, dispatches optional Resend email, and renders inline confirmation.
 - **FR-4.2 Floating WhatsApp "Free Consultation" Button (`FloatingWidgets`):** Live Chat removed. Displays a single high-conversion floating WhatsApp button featuring the official green WhatsApp logo SVG (`#25D366`), pulsing online indicator, and **"Free Consultation"** CTA pre-filled from `site_settings.whatsapp_template`.
 
 ### FR-5 Manual Admin Authentication, RBAC & Speed
@@ -87,8 +91,8 @@ Softwave Solutions' production platform unites:
 - **FR-5.2 Deduplicated RBAC & Vercel CSRF:** `getCurrentAdmin()` is memoized per request via React `cache()`. `verifyCsrfOrigin()` allows same-origin requests matching `x-forwarded-host`, `host`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, or `NEXT_PUBLIC_SITE_URL`.
 - **FR-5.3 Command Palette (`⌘K`) & Instant UX:** `AdminShell` provides a global `⌘K` / `Ctrl+K` quick-action palette, responsive mobile drawer, instant `admin/loading.tsx` skeleton, and optimistic `0ms` stage/publish toggles.
 
-### FR-6 Leads CRM (`/admin/leads`, `/admin/leads/[id]`)
-- Server-preloaded leads, instant search/stage filtering, Table + Kanban views, optimistic stage updates, manual lead creation, formula-safe CSV export, Lead Detail interactive stage pills, internal notes (`POST /api/admin/leads/[id]/notes`), and 1-click WhatsApp follow-up.
+### FR-6 Leads CRM & Direct Outreach (`/admin/leads`, `/admin/leads/[id]`)
+- Server-preloaded leads with instant search across ref code, name, email, **phone**, and company; Table + Kanban views; **Contact & Quick Actions** with 1-click **Call Direct (`tel:`)**, **WhatsApp (`wa.me` pre-filled)**, and **Send Email (`mailto:` pre-filled)** across Dashboard, Table, Kanban, and Lead Detail; optimistic stage updates; manual lead creation (including Phone/WhatsApp); formula-safe CSV export; and Lead Detail interactive stage pills + internal notes (`POST /api/admin/leads/[id]/notes`).
 
 ---
 

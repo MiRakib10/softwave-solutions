@@ -1,9 +1,9 @@
-# API Specification — v2.2
+# API Specification — v2.3
 ## Softwave Solutions — Next.js 15 Route Handlers + Supabase
 
 | Field | Details |
 | :--- | :--- |
-| **Version** | 2.2 (Live Production Endpoints on `https://softwave-solutions.vercel.app`) |
+| **Version** | 2.3 (Live Production Endpoints on `https://softwave-solutions.vercel.app`) |
 | **Auth Mechanism** | Supabase Auth SSR cookies issued by `POST /api/admin/login`, enforced via `requireAdminApi()` + PostgreSQL/Storage RLS. |
 | **CSRF Protection** | All non-GET admin mutations verify `Origin` against same-origin `x-forwarded-host`/`host`, `req.nextUrl.origin`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, and `NEXT_PUBLIC_SITE_URL`. |
 | **Related Docs** | [design.md](./design.md) • [prd.md](./prd.md) • [architecture.md](./architecture.md) • [database.md](./database.md) • [dfd.md](./dfd.md) |
@@ -15,7 +15,7 @@
 | Method | Path | Purpose | Auth / Guards |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/health` | Probes live Supabase `public.site_settings`. Returns `200 { status: "ok", db: "up", provider: "supabase" }` or `503 { status: "degraded", db: "down" }`. | Public (`no-store`) |
-| `POST` | `/api/intake` | Submits `#book` / `/book` consultation lead. Validates Zod `.strict()`, Turnstile, Upstash Redis 5/hr/IP, normalizes USD/BDT, creates `SW-XXXXXX` lead in `public.leads`, returns `201 { referenceCode, confirmationToken }`. | Public + Turnstile + Rate Limit |
+| `POST` | `/api/intake` | Submits `#book` / `/book` consultation lead. Validates Zod `.strict()` (with flexible international & local BD phone support), same-origin CSRF check (`Origin`), graceful Turnstile (enforces Cloudflare `siteverify` when both keys are set), Upstash Redis 5/hr/IP, normalizes USD/BDT, creates `SW-XXXXXX` lead in `public.leads`, signs confirmation URL using live origin, returns `201 { referenceCode, confirmationToken, confirmationUrl }`. | Public + Same-Origin CSRF + Optional Turnstile/Redis |
 | `POST` | `/api/webhooks/calcom` | Verifies Cal.com HMAC signature and syncs `BOOKING_CREATED` / `RESCHEDULED` / `CANCELLED` into `public.meetings`. | Raw-body HMAC |
 
 > **Note on Live Chat (v2.2):** The floating Live Chat UI and Admin Chat navigation were retired in v2.2 in favor of direct **WhatsApp "Free Consultation"** (`https://wa.me/...`). Underlying `/api/chat/*` and `/api/admin/chat/*` handlers remain protected by RBAC/RLS as inactive legacy endpoints.
@@ -54,7 +54,7 @@
 | `GET` / `POST` | `/api/admin/services` | `OWNER`, `ADMIN`, `EDITOR` | Lists or creates rows in `public.services` with instant ISR revalidation. |
 | `PATCH` | `/api/admin/services/[id]` | `OWNER`, `ADMIN`, `EDITOR` | Updates service details, pricing, timeline, publish flag, or archive timestamp. |
 | `GET` / `PATCH` | `/api/admin/settings/site` | `OWNER`, `ADMIN` | Reads or updates singleton `public.site_settings` (`id = 'global'`, including `whatsapp_number`, `whatsapp_template`, `show_whatsapp_widget`) with instant revalidation. |
-| `GET` / `POST` | `/api/admin/leads` | `OWNER`, `ADMIN` | Queries/searches `public.leads` or creates a manual lead (`source = 'MANUAL'`). |
+| `GET` / `POST` | `/api/admin/leads` | `OWNER`, `ADMIN` | Queries/searches `public.leads` (by `reference_code`, `name`, `email`, `phone`, `company`, returning `phone`) or creates a manual lead (`source = 'MANUAL'`, including optional `phone`). |
 | `PATCH` | `/api/admin/leads/[id]` | `OWNER`, `ADMIN` | Updates lead stage/fields and logs `STAGE_CHANGE` in `public.lead_activities`. |
 | `POST` | `/api/admin/leads/[id]/notes` | `OWNER`, `ADMIN` | Appends an internal admin `NOTE` to `public.lead_activities` (blocks anonymized leads). |
 | `GET` | `/api/admin/leads/export` | `OWNER`, `ADMIN` | Streams formula-escaped CSV (`csvSafe`) of leads. |

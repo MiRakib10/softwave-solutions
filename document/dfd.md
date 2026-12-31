@@ -1,9 +1,9 @@
-# Data Flow Diagrams (DFD) — v2.2
+# Data Flow Diagrams (DFD) — v2.3
 ## Softwave Solutions — Supabase PostgreSQL 17, Storage & Conversion Architecture
 
 | Field | Details |
 | :--- | :--- |
-| **Version** | 2.2 (Live Production Architecture — Vercel `sin1` + Supabase `ap-southeast-1`) |
+| **Version** | 2.3 (Live Production Architecture — Vercel `sin1` + Supabase `ap-southeast-1`) |
 | **Coverage** | Context Diagram, Level 1 DFD, Level 2 DFD (Admin Work & Photo Upload), Data Store Table, Data Flow Table |
 | **Related Docs** | [design.md](./design.md) • [prd.md](./prd.md) • [architecture.md](./architecture.md) • [database.md](./database.md) • [api-spec.md](./api-spec.md) |
 
@@ -125,6 +125,7 @@ flowchart LR
 | **F-01** | Browser → `POST /api/admin/login` → Supabase Auth & `admin_users` | HTTPS JSON `{ email, password }` → `Set-Cookie: sb-*-auth-token` |
 | **F-02** | Admin Work Modal → `POST /api/admin/uploads/work-image` → `portfolio-media` | `multipart/form-data` (<= 5 MB) → `{ url, objectKey }` |
 | **F-03** | Admin Work Modal → `POST/PATCH/DELETE /api/admin/work` → `case_studies` + `portfolio-media` | HTTPS JSON → row write + orphan Storage removal + ISR purge |
-| **F-04** | Visitor `#book` → `POST /api/intake` → `leads` & `lead_activities` | HTTPS JSON (Zod `.strict()`) → `201 { referenceCode }` |
+| **F-04** | Visitor `#book` → `POST /api/intake` → `leads` & `lead_activities` | HTTPS JSON (Zod `.strict()`, normalized phone, same-origin CSRF, graceful Turnstile) → `201 { referenceCode, confirmationUrl }` |
 | **F-05** | Admin Lead Detail → `POST /api/admin/leads/[id]/notes` → `lead_activities` | HTTPS JSON `{ body }` → `201 { id, type: "NOTE", body }` |
 | **F-06** | Visitor → Floating WhatsApp Button → `wa.me` | HTTPS deep link pre-filled with `site_settings.whatsapp_template` |
+| **F-07** | Admin CRM (`/admin`, `/admin/leads`, `/admin/leads/[id]`) → Client Outreach | Direct 1-click `tel:<phone>`, `https://wa.me/<digits>` (pre-filled), and `mailto:<email>` (pre-filled with `SW-XXXXXX`) |

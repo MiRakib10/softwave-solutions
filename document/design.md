@@ -1,9 +1,9 @@
-# UI/UX Design System & Experience Specification — v2.2
+# UI/UX Design System & Experience Specification — v2.3
 ## Softwave Solutions — Digital Engineering & AI Studio Platform
 
 | Field | Details |
 | :--- | :--- |
-| **Version** | 2.2 (Synced with Live Production Release on `https://softwave-solutions.vercel.app`) |
+| **Version** | 2.3 (Synced with Live Production Release on `https://softwave-solutions.vercel.app`) |
 | **Brand Name** | **Softwave Solutions** (`SOFTWAVE • SOLUTIONS`) |
 | **Visual Direction** | Liko-inspired Editorial Agency Architecture × Futuristic Digital Abstract Motion, unified around Softwave's **Sea-Green & Ocean-Blue** logo palette |
 | **Theme Support** | Dual-theme (Obsidian-Navy Dark default + Arctic-White Light mode) with a **1.25-second cinematic radial View Transition sweep** |
@@ -189,9 +189,9 @@ Designed as a cohesive dark-first SaaS operating system matching the public bran
    - Top bar featuring contextual page title, quick **`⌘K` Search** trigger, and primary **`+ Add Our Work`** button.
    - **Global `⌘K` / `Ctrl+K` Command Palette:** Instant keyboard jump to any workspace, quick action (`Add New Work`, `View Live Website`), or search filter.
    - **Instant Transition Skeleton (`admin/loading.tsx`):** Smooth dark shimmer placeholders prevent white flash or perceived latency during tab switches.
-3. **Executive Overview (`/admin`):** Hero welcome control bar, 4 KPI metric cards (`Total Leads`, `New & Unread`, `Published Work`, `Active Services`), visual **Our Work Showcase** thumbnail grid, **Recent Leads & Bookings** quick list, and horizontal **Pipeline Stage Breakdown** progress chart.
+3. **Executive Overview (`/admin`):** Hero welcome control bar, KPI metric cards (`New Leads`, `Active Pipeline`, `Published Work`), visual **Our Work Showcase** thumbnail grid, **Recent Leads & Bookings** cards displaying client phone/WhatsApp + 1-click **Call Direct (`tel:`)**, **WhatsApp (`wa.me`)**, and **Email (`mailto:`)** pills, and horizontal **Pipeline Stage Breakdown** progress chart.
 4. **Our Work & Pics CMS (`/admin/work`):** Visual card gallery with cover photo previews, status badges (`PUBLISHED` / `DRAFT`), optimistic 1-click Publish toggle, **Copy Live Link** action, and a clean Add/Edit modal featuring a **drag-and-drop image uploader** (live preview, 5 MB PNG/JPG/WebP/AVIF validation, progress/error states, plus fallback URL & 6 editorial cover presets).
-5. **Leads CRM (`/admin/leads` & `/admin/leads/[id]`):** Server-preloaded Table & Kanban toggle, instant client search & stage filter pills, optimistic `0ms` inline stage dropdown, manual lead modal, CSV export button, and a dedicated Lead Detail view with interactive stage progression pills, **Internal Notes Composer**, activity timeline, and 1-click WhatsApp follow-up.
+5. **Leads CRM (`/admin/leads` & `/admin/leads/[id]`):** Server-preloaded Table & Kanban toggle with a **Contact & Quick Actions** column (showing Phone/WhatsApp + 1-click **Call**, **WhatsApp**, and **Email** pills on both Table rows and Kanban cards), instant search across ref code/name/email/phone/company, optimistic `0ms` inline stage dropdown, manual lead form (with Phone/WhatsApp field), CSV export button, and a dedicated Lead Detail view featuring top-right **Call Direct**, **WhatsApp**, and **Send Email** action buttons, dedicated **Phone / WhatsApp**, **Email**, and **Company / Startup** cards, interactive stage progression pills, and an **Internal Notes Composer**.
 6. **Services & Settings CMS (`/admin/services`, `/admin/settings`):** Structured dark card editors for capabilities, pricing, global contact info, and WhatsApp Free Consultation configuration.
 
 ---

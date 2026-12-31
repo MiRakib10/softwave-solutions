@@ -1,4 +1,4 @@
-# Master Build Prompt — Softwave Solutions (v2.2)
+# Master Build Prompt — Softwave Solutions (v2.3)
 ## Production Next.js 15 + Supabase + Vercel `sin1` + Futuristic Digital Motion + Executive Admin OS
 
 Build and maintain the **Softwave Solutions** Digital Engineering & AI Studio web platform using **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS v4**, and **Supabase** (PostgreSQL 17, Auth, Storage, RLS), deployed to **Vercel** in region **`sin1` (Singapore)**, following [design.md](./design.md).
@@ -26,7 +26,7 @@ Build and maintain the **Softwave Solutions** Digital Engineering & AI Studio we
 - **Hero, Marquee & Metrics:** Dynamic counts from Supabase + infinite sea-green/ocean-blue capabilities marquee (including ML & Deep Learning, Agentic AI Systems, Digital Marketing).
 - **Services (`#services`) & Engagement Models (`#about`):** Live Supabase cards with interactive Service Detail Modal + `/services/[slug]` SEO route; 3 engagement models pre-filling `#book`.
 - **Case Studies (`#work`):** Filterable grid displaying Supabase Storage cover images (or 6 gradient presets), interactive Case Study Detail Modal, `/work/[slug]` sanitized Markdown (`react-markdown` + `rehype-sanitize`), JSON-LD, and dynamic OG image.
-- **Inline Booking (`#book`):** Live Supabase `POST /api/intake` with Zod `.strict()`, BST time slot pills, USD/BDT normalization, `SW-XXXXXX` confirmation code, and Turnstile/Redis protection.
+- **Inline Booking (`#book`):** Live Supabase `POST /api/intake` with Zod `.strict()`, automatic local BD (`01XXXXXXXXX` → `+8801XXXXXXXXX`) & international phone normalization, same-origin CSRF origin check, graceful Turnstile fallback (auto-enforcing Cloudflare `siteverify` when both keys are set), deterministic confirmation token signing, BST time slot pills, USD/BDT normalization, and `SW-XXXXXX` confirmation code.
 - **Floating Conversion CTA (`FloatingWidgets.tsx`):** **No Live Chat widget.** Render a prominent **WhatsApp "Free Consultation"** floating button featuring the official green WhatsApp logo SVG (`#25D366`), pulsing online dot, and pre-filled `wa.me` template from `site_settings`.
 
 ---
@@ -38,7 +38,7 @@ Build and maintain the **Softwave Solutions** Digital Engineering & AI Studio we
   - Sticky desktop sidebar (`Overview`, `Leads & Calls`, `Our Work & Pics`, `Services CMS`, `Site Settings`) + mobile drawer, live lead badge, persistent `+ Add Our Work` CTA, and **`⌘K` / `Ctrl+K` Command Palette**.
 - **Our Work & Pics CMS (`/admin/work`):**
   - Drag-and-drop image upload (`POST /api/admin/uploads/work-image` → Supabase Storage `portfolio-media`, PNG/JPG/WebP/AVIF <= 5 MB, SVG blocked) + URL/preset fallback, Add/Edit/Delete modals, optimistic Publish/Draft toggles, automatic orphan Storage cleanup, and 1-click Copy Live Link.
-- **Leads CRM (`/admin/leads`, `/admin/leads/[id]`):** Server-preloaded Table + Kanban, instant search/filter, optimistic stage updates, manual lead creation, formula-safe CSV export, and Lead Detail interactive stage pills + Internal Notes Composer (`POST /api/admin/leads/[id]/notes`) + 1-click WhatsApp follow-up.
+- **Leads CRM (`/admin/leads`, `/admin/leads/[id]`) & Direct Outreach:** Server-preloaded Table + Kanban displaying client **Phone / WhatsApp** and email with 1-click **Call Direct (`tel:`)**, **WhatsApp (`wa.me`)**, and **Send Email (`mailto:`)** actions on `/admin`, Table, Kanban, and Lead Detail; instant search across ref/name/email/phone/company; optimistic stage updates; manual lead creation (including phone); formula-safe CSV export; and Lead Detail interactive stage pills + Internal Notes Composer (`POST /api/admin/leads/[id]/notes`).
 - **Services CMS (`/admin/services`) & Site Settings (`/admin/settings`):** All backed by Supabase with instant ISR cache revalidation.
 
 ---

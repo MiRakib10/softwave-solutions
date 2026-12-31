@@ -1,9 +1,9 @@
-# Database & Storage Design — v2.2
+# Database & Storage Design — v2.3
 ## Softwave Solutions — Supabase PostgreSQL 17 + RLS + Storage
 
 | Field | Details |
 | :--- | :--- |
-| **Version** | 2.2 (Live Schema on Supabase `softwave-solution` / `muximrqhwuahkpxootrf`, `ap-southeast-1`) |
+| **Version** | 2.3 (Live Schema on Supabase `softwave-solution` / `muximrqhwuahkpxootrf`, `ap-southeast-1`) |
 | **Applied Migrations** | 1. `init_softwave_schema` <br/> 2. `consolidate_select_rls_policies` <br/> 3. `create_portfolio_media_bucket` |
 | **Security Posture** | RLS enabled on all 9 `public` tables + `storage.objects`; 0 table/RLS errors and 0 performance warnings from Supabase Advisors. |
 | **Related Docs** | [design.md](./design.md) • [prd.md](./prd.md) • [architecture.md](./architecture.md) • [api-spec.md](./api-spec.md) • [dfd.md](./dfd.md) |
@@ -60,7 +60,7 @@ $$;
    - `chat_offline_message`, `social_links`, `admin_alert_emails`.
 3. **`public.services`** — Published engineering capabilities (`id`, `slug` UNIQUE, `title`, `short_desc`, `full_desc`, `deliverables text[]`, `stack text[]`, `starting_price_usd`, `starting_price_bdt`, `min_weeks`, `max_weeks`, `sort_order`, `is_published`, `archived_at`).
 4. **`public.case_studies`** — Portfolio items (`id`, `slug` UNIQUE, `service_id`, `title`, `client_name`, `category` (`WEB_SAAS` | `MOBILE` | `AI_ML` | `BACKEND_CLOUD`), `year`, `headline_metric`, `summary`, `challenge`, `solution`, `impact`, `stack text[]`, `cover_image_url`, `cover_object_key`, `cover_preset`, `seo_title`, `seo_description`, `status` (`DRAFT` | `PUBLISHED` | `ARCHIVED`), `published_at`).
-5. **`public.leads`** — Consultation bookings & CRM leads (`id`, `reference_code` UNIQUE `SW-XXXXXX`, `source` (`BOOKING` | `INQUIRY` | `LIVE_CHAT` | `CAL_DIRECT` | `MANUAL`), `needs_review`, `name`, `email`, `company`, `phone`, `service_id`, `engagement_model`, `currency`, `budget_min_orig`, `budget_max_orig`, `budget_min_usd`, `budget_max_usd`, `fx_rate_used`, `project_brief`, `stage` (`NEW` | `QUALIFIED` | `CALL_BOOKED` | `PROPOSAL_SENT` | `WON` | `LOST`), `utm_source`, `utm_medium`, `utm_campaign`, `referrer`, `client_timezone`, `consent_at`, `anonymized_at`).
+5. **`public.leads`** — Consultation bookings & CRM leads (`id`, `reference_code` UNIQUE `SW-XXXXXX`, `source` (`WEBSITE` | `CAL_DIRECT` | `MANUAL` | `LIVE_CHAT`), `needs_review`, `name`, `email`, `company`, `phone` (normalized international / BD `+8801XXXXXXXXX` for direct Call & WhatsApp actions), `service_id`, `engagement_model`, `currency`, `budget_min_original`, `budget_max_original`, `budget_min_usd`, `budget_max_usd`, `fx_rate_used`, `project_brief`, `stage` (`NEW` | `QUALIFIED` | `CALL_BOOKED` | `PROPOSAL_SENT` | `WON` | `LOST`), `utm_source`, `utm_medium`, `utm_campaign`, `referrer`, `client_timezone`, `consent_at`, `anonymized_at`).
 6. **`public.meetings`** — 1:N scheduled calls per lead (`id`, `lead_id`, `external_booking_id` UNIQUE, `starts_at`, `ends_at`, `status` (`CONFIRMED` | `RESCHEDULED` | `CANCELLED` | `CONFLICT`), `meeting_url`), with partial unique index:
    ```sql
    CREATE UNIQUE INDEX idx_meetings_unique_confirmed_start

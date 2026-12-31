@@ -1,4 +1,4 @@
-# Agent Engineering Guide — Softwave Solutions (v2.2)
+# Agent Engineering Guide — Softwave Solutions (v2.3)
 
 Follow these non-negotiable rules whenever editing, debugging, or deploying this repository.
 
@@ -38,6 +38,7 @@ Follow these non-negotiable rules whenever editing, debugging, or deploying this
   - Keep `SELECT` policies consolidated (no duplicate permissive policies per role/table).
 - **Storage Uploads (`portfolio-media`):** Allow only `PNG`, `JPEG`, `WebP`, `AVIF` (`<= 5 MB`); reject `.svg`; delete replaced/deleted `cover_object_key` objects automatically.
 - **CSRF Origin Matching (`src/lib/security/csrf.ts`):** Always allow same-origin requests matching `x-forwarded-host`, `host`, `req.nextUrl.origin`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, and `NEXT_PUBLIC_SITE_URL`.
+- **Graceful Intake Verification (`turnstile.ts` & `tokens.ts`):** Never hard-fail production bookings when optional `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, or `CONFIRMATION_TOKEN_SECRET` env vars are omitted on Vercel; always normalize local BD (`01XXXXXXXXX` → `+8801XXXXXXXXX`) and international phone numbers so client contact numbers persist for Admin **Call Direct / WhatsApp / Email** actions.
 
 ---
 

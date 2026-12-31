@@ -1,9 +1,9 @@
-# System Architecture — v2.2
+# System Architecture — v2.3
 ## Softwave Solutions — Next.js 15 + Supabase + Vercel `sin1` Production Stack
 
 | Field | Details |
 | :--- | :--- |
-| **Version** | 2.2 (Live Production Architecture — `https://softwave-solutions.vercel.app`) |
+| **Version** | 2.3 (Live Production Architecture — `https://softwave-solutions.vercel.app`) |
 | **GitHub Repo** | `MiRakib10/softwave-solutions` (`main` auto-deploys to Vercel Production) |
 | **Live Supabase Project** | `softwave-solution` (`muximrqhwuahkpxootrf`, region `ap-southeast-1` Singapore, PostgreSQL 17) |
 | **Vercel Function Region** | **`sin1` (Singapore)** via `vercel.json` — co-located with Supabase `ap-southeast-1` (~8ms DB RTT) |
@@ -69,6 +69,7 @@ flowchart LR
 | **ADR-06** | **Non-Exposed `private.has_admin_role(text[])`** | Prevents infinite recursion on `admin_users` RLS policies and avoids exposing `SECURITY DEFINER` helpers to the public Data API. |
 | **ADR-07** | **Vercel-Aware Same-Origin CSRF (`csrf.ts`)** | Validates `Origin` against incoming `x-forwarded-host` / `host`, `req.nextUrl.origin`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, and `NEXT_PUBLIC_SITE_URL`. |
 | **ADR-08** | **Dual-Canvas Layered Background + WhatsApp-First Conversion** | Separates the site-wide fixed futuristic canvas (`AmbientBackdrop.tsx`, pauses on `visibilitychange` & `prefers-reduced-motion`) from the hero kinetic wave canvas (`SoftwaveWaveCanvas.tsx`), and replaces Live Chat with direct **WhatsApp Free Consultation** (`wa.me`) to eliminate background WebSocket overhead on public pages. |
+| **ADR-09** | **Graceful Production Intake Guards & Direct CRM Outreach** | `verifyTurnstileToken()` and `signConfirmationToken()` operate gracefully on zero-extra-secret Vercel deployments (enforcing Cloudflare `siteverify` automatically once both keys are added), while `POST /api/intake` protects against cross-origin spam via `verifyCsrfOrigin()` and Admin CRM exposes direct `tel:`, `wa.me`, and `mailto:` outreach pills. |
 
 ---
 
@@ -88,7 +89,7 @@ flowchart LR
 - `AdminShell.tsx` — Sticky desktop sidebar (`Overview`, `Leads & Calls`, `Our Work & Pics`, `Services CMS`, `Site Settings`) + mobile slide-in drawer, live lead count badge, persistent `+ Add Our Work` CTA, and **`⌘K` / `Ctrl+K` Command Palette**.
 - `admin/loading.tsx` — Instant dark shimmer skeleton for zero-lag route transitions.
 - `WorkCmsWorkspace.tsx` — Visual portfolio grid, drag-and-drop Supabase Storage cover uploader, Add/Edit/Delete modals, optimistic Publish/Draft toggles, and 1-click Copy Live Link.
-- `LeadsWorkspace.tsx` + `LeadDetailInteractive.tsx` — Server-preloaded Table/Kanban CRM, optimistic stage switching, CSV export, and Lead Detail stage pills + internal notes timeline + 1-click WhatsApp follow-up.
+- `LeadsWorkspace.tsx` + `LeadDetailInteractive.tsx` — Server-preloaded Table/Kanban CRM with **Contact & Quick Actions** (`Call Direct`, `WhatsApp`, `Email` pills), phone/name/email/company search, manual lead phone input, optimistic stage switching, CSV export, and Lead Detail direct outreach header + stage pills + internal notes timeline.
 - `ServicesCmsWorkspace.tsx` & `SettingsWorkspace.tsx` — Live Supabase CMS editors with instant ISR cache revalidation.
 
 ---
