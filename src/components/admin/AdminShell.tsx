@@ -199,7 +199,7 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
                   onClick={() => setDrawerOpen(false)}
                   className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                     active
-                      ? "border border-[#18E0C0]/35 bg-[#18E0C0]/12 text-white shadow-[0_0_24px_-12px_rgba(24, 224, 192,0.7)]"
+                      ? "border border-[#18E0C0]/35 bg-[#18E0C0]/12 text-white shadow-[0_0_24px_-12px_rgba(24,224,192,0.7)]"
                       : "border border-transparent text-muted hover:bg-white/[0.04] hover:text-[#F4F4F0]"
                   }`}
                 >

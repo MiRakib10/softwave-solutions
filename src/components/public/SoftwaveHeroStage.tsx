@@ -39,50 +39,50 @@ const STUDIO_PILLARS: StudioPillar[] = [
     subtext:
       "Softwave Solutions partners with startups and enterprises globally to engineer high-speed Next.js SaaS portals, multi-tenant APIs, and resilient cloud software.",
     posterTargets: [
-      { left: "66.5%", top: "41%", label: "Web Development" },
-      { left: "74.8%", top: "41%", label: "Backend & API" },
+      { left: "68.4%", top: "32%", label: "Web Development" },
+      { left: "78.6%", top: "32%", label: "Backend & API" },
     ],
     icon: "saas",
   },
   {
     id: "agent",
     code: "02",
-    label: "Agentic AI",
+    label: "AI & Agentic",
     headlineHighlight: "Agentic AI systems",
     headlineEnd: " that execute.",
     subtext:
       "We architect autonomous multi-agent workflows, RAG knowledge pipelines, and tool-calling AI automations with enterprise guardrails and 24/7 execution.",
     posterTargets: [
-      { left: "66.5%", top: "58%", label: "AI Solutions" },
-      { left: "74.8%", top: "58%", label: "Agentic AI" },
+      { left: "78.6%", top: "50%", label: "AI Solutions" },
+      { left: "58.2%", top: "67%", label: "Agentic AI" },
     ],
     icon: "agent",
   },
   {
     id: "ml",
     code: "03",
-    label: "ML & Deep Learning",
+    label: "ML & Cloud",
     headlineHighlight: "ML & Deep Learning",
     headlineEnd: " built for real data.",
     subtext:
-      "From computer vision classifiers and NLP intelligence to quantized edge models—we curate datasets, benchmark accuracy, and ship low-latency inference APIs.",
+      "From computer vision classifiers and NLP intelligence to quantized edge models—we curate datasets, benchmark accuracy, and deploy cloud-native inference APIs.",
     posterTargets: [
-      { left: "58%", top: "58%", label: "ML & Deep Learning" },
-      { left: "66.5%", top: "58%", label: "AI Solutions" },
+      { left: "68.4%", top: "50%", label: "ML & Deep Learning" },
+      { left: "58.2%", top: "50%", label: "Cloud & Deployment" },
     ],
     icon: "ml",
   },
   {
     id: "cloud",
     code: "04",
-    label: "Mobile & Cloud",
-    headlineHighlight: "Mobile & Cloud apps",
-    headlineEnd: " built to last.",
+    label: "Mobile & Growth",
+    headlineHighlight: "Mobile & Digital Growth",
+    headlineEnd: " built to convert.",
     subtext:
-      "Native Android and cross-platform mobile experiences backed by Dockerized microservices, automated CI/CD pipelines, and proactive SLA monitoring.",
+      "Native Android & cross-platform apps paired with performance Digital Marketing, technical SEO, conversion funnels, and proactive SLA maintenance.",
     posterTargets: [
-      { left: "58%", top: "41%", label: "Mobile Apps" },
-      { left: "83.2%", top: "41%", label: "Cloud & Deployment" },
+      { left: "58.2%", top: "32%", label: "Mobile Apps" },
+      { left: "68.4%", top: "67%", label: "Digital Marketing" },
     ],
     icon: "cloud",
   },
@@ -155,10 +155,10 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
           >
             We engineer{" "}
             <span className="inline-block">
-              <span
-                key={`hl-${pillar.id}`}
-                className="sw-text-reveal inline-block bg-gradient-to-r from-[#18E0C0] to-[#22B8F6] bg-clip-text text-transparent"
-              >
+                <span
+                  key={`hl-${pillar.id}`}
+                  className="sw-text-reveal sw-gradient-text inline-block bg-gradient-to-r from-[#18E0C0] to-[#22B8F6] bg-clip-text text-transparent"
+                >
                 {pillar.headlineHighlight}
               </span>
               <span className="sw-caret ml-0.5 inline-block font-mono font-normal text-[#18E0C0]">
@@ -288,10 +288,10 @@ export function SoftwaveHeroStage({ availabilityBadge }: { availabilityBadge: st
             </span>
           </div>
 
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#040e26]">
+          <div className="always-dark relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#040e26]">
             <Image
               src="/images/cover-softwave.png"
-              alt="Softwave Solutions — Mobile Apps, Web Development, Backend & API, Cloud, ML & Deep Learning, AI Solutions, Agentic AI & Maintenance"
+              alt="Softwave Solutions — Mobile Apps, Web Development, Backend & API, Cloud, ML & Deep Learning, AI Solutions, Agentic AI, Digital Marketing & Maintenance"
               fill
               sizes="(max-width: 1024px) 100vw, 720px"
               className="object-contain transition-transform duration-700"

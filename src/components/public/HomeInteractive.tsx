@@ -213,11 +213,12 @@ export function HomeInteractive({
     }
   };
 
-  // Dynamic marquee items combining Supabase services + ML/Deep Learning/Agentic AI
+  // Dynamic marquee items combining Supabase services + ML/Deep Learning/Agentic AI/Digital Marketing
   const marqueeTitles = [
     ...services.map((s) => s.title),
     "ML & Deep Learning",
     "Agentic AI Systems",
+    "Digital Marketing",
   ];
   const repeatedMarquee = [...marqueeTitles, ...marqueeTitles];
 
@@ -288,7 +289,7 @@ export function HomeInteractive({
       </section>
 
       {/* INFINITE SEA-GREEN TO OCEAN-BLUE MARQUEE STRIP */}
-      <div className="overflow-hidden border-b border-subtle bg-gradient-to-r from-[#18E0C0] via-[#1CD0DF] to-[#22B8F6] py-3.5 text-[#04101c] select-none">
+      <div className="sw-marquee-bar overflow-hidden border-b border-subtle bg-gradient-to-r from-[#18E0C0] via-[#1CD0DF] to-[#22B8F6] py-3.5 text-[#04101c] select-none">
         <div className="marquee-track font-display text-sm font-bold tracking-wider uppercase sm:text-base">
           {repeatedMarquee.map((title, i) => (
             <span key={`${title}-${i}`} className="mx-6 inline-flex items-center gap-6">
@@ -555,7 +556,7 @@ export function HomeInteractive({
                 className="surface-card sw-spotlight group flex cursor-pointer flex-col overflow-hidden rounded-2xl transition-all hover:-translate-y-1.5"
               >
                 <div
-                  className={`relative flex h-52 flex-col justify-between overflow-hidden p-5 ${getCoverClass(
+                  className={`always-dark relative flex h-52 flex-col justify-between overflow-hidden p-5 ${getCoverClass(
                     proj.coverPreset,
                     idx
                   )}`}
@@ -783,7 +784,7 @@ export function HomeInteractive({
                         <select
                           value={bookServiceId}
                           onChange={(e) => setBookServiceId(e.target.value)}
-                          className="w-full rounded-xl border border-subtle bg-[#16161c] px-4 py-3 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
+                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--text-primary)] focus:border-[#18E0C0] focus:outline-none"
                         >
                           {services.map((s) => (
                             <option key={s.id} value={s.id}>
@@ -799,7 +800,7 @@ export function HomeInteractive({
                         <select
                           value={bookBudgetIdx}
                           onChange={(e) => setBookBudgetIdx(e.target.value)}
-                          className="w-full rounded-xl border border-subtle bg-[#16161c] px-4 py-3 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
+                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--text-primary)] focus:border-[#18E0C0] focus:outline-none"
                         >
                           {BUDGET_OPTIONS.map((b, i) => (
                             <option key={b.label} value={String(i)}>
@@ -830,7 +831,7 @@ export function HomeInteractive({
                         <select
                           value={bookMode}
                           onChange={(e) => setBookMode(e.target.value)}
-                          className="w-full rounded-xl border border-subtle bg-[#16161c] px-4 py-3 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
+                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--text-primary)] focus:border-[#18E0C0] focus:outline-none"
                         >
                           <option value="Google Meet">Google Meet</option>
                           <option value="Zoom">Zoom</option>
@@ -852,7 +853,7 @@ export function HomeInteractive({
                             onClick={() => setBookSlot(slot)}
                             className={`rounded-xl border px-3.5 py-2 font-mono text-xs transition-all ${
                               bookSlot === slot
-                                ? "border-[#18E0C0] bg-[#18E0C0] font-bold text-[#0A0A0C]"
+                                ? "btn-accent border-transparent font-bold"
                                 : "surface-card text-muted hover:border-[#18E0C0]/60"
                             }`}
                           >
@@ -1010,7 +1011,7 @@ export function HomeInteractive({
             </button>
 
             <div
-              className={`relative flex h-56 flex-col justify-end p-6 ${getCoverClass(
+              className={`always-dark relative flex h-56 flex-col justify-end p-6 ${getCoverClass(
                 selectedCaseModal.coverPreset
               )}`}
             >
@@ -1049,7 +1050,7 @@ export function HomeInteractive({
               <p className="text-sm leading-relaxed">{selectedCaseModal.summary}</p>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-subtle bg-black/20 p-4">
+                <div className="rounded-2xl border border-subtle bg-[var(--chip-bg)] p-4">
                   <div className="mb-1.5 font-mono text-[11px] text-muted uppercase">
                     The Challenge
                   </div>
@@ -1057,7 +1058,7 @@ export function HomeInteractive({
                     {selectedCaseModal.challenge || "Rapid delivery with enterprise reliability."}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-subtle bg-black/20 p-4">
+                <div className="rounded-2xl border border-subtle bg-[var(--chip-bg)] p-4">
                   <div className="mb-1.5 font-mono text-[11px] text-muted uppercase">
                     Our Solution
                   </div>

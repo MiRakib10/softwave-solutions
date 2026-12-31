@@ -187,7 +187,7 @@ export function Navbar({ companyName }: { companyName: string }) {
             data-cursor="THEME"
             title={isLight ? "Switch to Obsidian Dark Mode" : "Switch to Editorial Light Mode"}
             className={`surface-card relative flex h-9 w-9 items-center justify-center rounded-full transition-all hover:border-[#18E0C0]/70 ${
-              isTransitioning ? "border-[#18E0C0] shadow-[0_0_20px_rgba(24, 224, 192,0.45)]" : ""
+              isTransitioning ? "border-[#18E0C0] shadow-[0_0_20px_rgba(24,224,192,0.45)]" : ""
             }`}
           >
             <span className={isTransitioning ? "theme-icon-spin inline-flex" : "inline-flex"}>
