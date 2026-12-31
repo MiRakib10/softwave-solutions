@@ -40,7 +40,7 @@ export async function GET(req: NextRequest) {
   if (stage) query = query.eq("stage", stage);
   if (q) {
     query = query.or(
-      `reference_code.ilike.%${q}%,name.ilike.%${q}%,email.ilike.%${q}%,company.ilike.%${q}%`
+      `reference_code.ilike.%${q}%,name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%,company.ilike.%${q}%`
     );
   }
 
@@ -56,6 +56,7 @@ export async function GET(req: NextRequest) {
         needsReview: d.needs_review,
         name: d.name,
         email: d.email,
+        phone: d.phone || undefined,
         company: d.company,
         service: d.services ? { id: d.services.id, title: d.services.title } : null,
         stage: d.stage,

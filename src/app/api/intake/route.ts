@@ -8,7 +8,7 @@ import { verifyTurnstileToken } from "@/lib/integrations/turnstile";
 import { generateReferenceCode, signConfirmationToken } from "@/lib/security/tokens";
 import { normalizeBudget } from "@/lib/services/intake";
 import { sendEmailSafe } from "@/lib/integrations/resend";
-import { CURRENCIES, E164_RE, ENGAGEMENT_MODELS } from "@/lib/db/constants";
+import { CURRENCIES, ENGAGEMENT_MODELS } from "@/lib/db/constants";
 
 const supabaseIntakeSchema = z
   .object({
@@ -22,7 +22,13 @@ const supabaseIntakeSchema = z
     serviceId: z.string().uuid().optional(),
     engagementModel: z.enum(ENGAGEMENT_MODELS).optional(),
     company: z.string().trim().max(160).optional(),
-    phone: z.string().regex(E164_RE, "Phone must be E.164 format").optional(),
+    phone: z
+      .string()
+      .trim()
+      .min(7)
+      .max(24)
+      .regex(/^\+?[0-9\s()-]{7,24}$/, "Please enter a valid phone or WhatsApp number")
+      .optional(),
     currency: z.enum(CURRENCIES).default("USD"),
     budgetMin: z.number().min(0).optional(),
     budgetMax: z.number().min(0).optional(),

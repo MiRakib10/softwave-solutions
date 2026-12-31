@@ -12,7 +12,7 @@ export default async function AdminLeadsPage() {
   const { data } = await supabase
     .from("leads")
     .select(
-      "id, reference_code, source, needs_review, name, email, company, stage, budget_min_usd, budget_max_usd, utm_source, created_at, services(id, title)"
+      "id, reference_code, source, needs_review, name, email, phone, company, stage, budget_min_usd, budget_max_usd, utm_source, created_at, services(id, title)"
     )
     .order("created_at", { ascending: false })
     .limit(100);
@@ -26,6 +26,7 @@ export default async function AdminLeadsPage() {
       needsReview: Boolean(row.needs_review),
       name: row.name,
       email: row.email,
+      phone: row.phone || undefined,
       company: row.company || undefined,
       service: svc ? { id: svc.id, title: svc.title } : null,
       stage: row.stage as LeadStage,

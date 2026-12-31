@@ -157,8 +157,12 @@ export function HomeInteractive({
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka";
 
       const composedBrief = `[Preferred: ${bookDate} at ${bookSlot} via ${bookMode}]\n${bookBrief.trim()}`;
-      const normalizedPhone = bookPhone.trim().replace(/[\s()-]/g, "");
-      const validE164 = /^\+[1-9]\d{6,14}$/.test(normalizedPhone) ? normalizedPhone : undefined;
+      const rawPhone = bookPhone.trim().replace(/[\s()-]/g, "");
+      const normalizedPhone = /^01\d{9}$/.test(rawPhone)
+        ? `+88${rawPhone}`
+        : rawPhone.length >= 7
+          ? rawPhone
+          : undefined;
 
       const res = await fetch("/api/intake", {
         method: "POST",
@@ -168,7 +172,7 @@ export function HomeInteractive({
           name: bookName.trim(),
           email: bookEmail.trim(),
           ...(bookCompany.trim() ? { company: bookCompany.trim() } : {}),
-          ...(validE164 ? { phone: validE164 } : {}),
+          ...(normalizedPhone ? { phone: normalizedPhone } : {}),
           ...(bookServiceId ? { serviceId: bookServiceId } : {}),
           engagementModel: bookModel,
           currency: "USD",

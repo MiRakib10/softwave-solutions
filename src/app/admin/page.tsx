@@ -45,7 +45,7 @@ export default async function AdminDashboardPage() {
     const { data: leadRows } = await supabase
       .from("leads")
       .select(
-        "id, reference_code, name, company, email, stage, source, needs_review, budget_min_usd, budget_max_usd, created_at"
+        "id, reference_code, name, company, email, phone, stage, source, needs_review, budget_min_usd, budget_max_usd, created_at"
       )
       .order("created_at", { ascending: false })
       .limit(50);
@@ -257,6 +257,11 @@ export default async function AdminDashboardPage() {
                         {l.company ? `${String(l.company)} • ` : ""}
                         {String(l.email)}
                       </p>
+                      {Boolean(l.phone) && (
+                        <p className="mt-1 truncate font-mono text-[11px] text-[#25D366]">
+                          WhatsApp / Phone: {String(l.phone)}
+                        </p>
+                      )}
                     </div>
                     <div className="flex shrink-0 items-center gap-2.5">
                       <span className="rounded-full border border-[#18E0C0]/30 bg-[#18E0C0]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#18E0C0]">

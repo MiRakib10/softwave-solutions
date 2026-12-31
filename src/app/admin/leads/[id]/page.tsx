@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, ExternalLink, MessageCircle } from "lucide-react";
+import { ArrowLeft, Calendar, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { requireAdminPage } from "@/lib/auth/rbac";
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
@@ -77,7 +77,42 @@ export default async function AdminLeadDetailPage({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-subtle bg-black/25 p-3.5">
               <p className="font-mono text-[10px] text-muted uppercase">Email</p>
-              <p className="mt-1 font-semibold text-white">{lead.email}</p>
+              <a
+                href={`mailto:${lead.email}`}
+                className="mt-1 block font-semibold text-white hover:text-[#18E0C0]"
+              >
+                {lead.email}
+              </a>
+            </div>
+            <div className="rounded-xl border border-subtle bg-black/25 p-3.5">
+              <p className="font-mono text-[10px] text-muted uppercase">Phone / WhatsApp</p>
+              {lead.phone ? (
+                <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                  <a
+                    href={`tel:${lead.phone}`}
+                    className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#25D366] hover:underline"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    {lead.phone}
+                  </a>
+                  {waHref && (
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#25D366]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#25D366] hover:bg-[#25D366]/25"
+                    >
+                      <MessageCircle className="h-3 w-3" /> Chat
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-1 text-muted">Not provided</p>
+              )}
+            </div>
+            <div className="rounded-xl border border-subtle bg-black/25 p-3.5">
+              <p className="font-mono text-[10px] text-muted uppercase">Company / Startup</p>
+              <p className="mt-1 font-semibold text-white">{lead.company || "Not specified"}</p>
             </div>
             <div className="rounded-xl border border-subtle bg-black/25 p-3.5">
               <p className="font-mono text-[10px] text-muted uppercase">Stage / Source</p>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Download, LayoutGrid, Plus, Search, Table as TableIcon } from "lucide-react";
+import { ArrowUpRight, Download, LayoutGrid, MessageCircle, Phone, Plus, Search, Table as TableIcon } from "lucide-react";
 import { STAGES, type LeadStage } from "@/lib/db/constants";
 
 export interface LeadRow {
@@ -12,6 +12,7 @@ export interface LeadRow {
   needsReview: boolean;
   name: string;
   email: string;
+  phone?: string;
   company?: string;
   service: { id: string; title: string } | null;
   stage: LeadStage;
@@ -31,6 +32,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
 
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
+  const [newPhone, setNewPhone] = useState("");
   const [newBrief, setNewBrief] = useState("");
 
   const fetchLeads = async () => {
@@ -61,6 +63,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
         l.referenceCode.toLowerCase().includes(needle) ||
         l.name.toLowerCase().includes(needle) ||
         l.email.toLowerCase().includes(needle) ||
+        (l.phone || "").toLowerCase().includes(needle) ||
         (l.company || "").toLowerCase().includes(needle)
       );
     }
@@ -89,6 +92,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
       body: JSON.stringify({
         name: newName.trim(),
         email: newEmail.trim(),
+        ...(newPhone.trim() ? { phone: newPhone.trim() } : {}),
         projectBrief: newBrief.trim(),
         currency: "USD",
       }),
@@ -97,6 +101,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
       setShowNew(false);
       setNewName("");
       setNewEmail("");
+      setNewPhone("");
       setNewBrief("");
       fetchLeads();
     }
@@ -154,7 +159,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
       {showNew && (
         <form
           onSubmit={handleCreateManual}
-          className="surface-card grid gap-3 rounded-2xl p-5 sm:grid-cols-3"
+          className="surface-card grid gap-3 rounded-2xl p-5 sm:grid-cols-2 lg:grid-cols-4"
         >
           <input
             required
@@ -172,6 +177,13 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
             className="rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-xs text-white focus:border-[#18E0C0] focus:outline-none"
           />
           <input
+            type="tel"
+            placeholder="Phone / WhatsApp (+880...)"
+            value={newPhone}
+            onChange={(e) => setNewPhone(e.target.value)}
+            className="rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-xs text-white focus:border-[#18E0C0] focus:outline-none"
+          />
+          <input
             required
             placeholder="Project Brief / Notes"
             value={newBrief}
@@ -180,7 +192,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
           />
           <button
             type="submit"
-            className="btn-accent rounded-full px-5 py-2 text-xs font-semibold sm:col-span-3 sm:w-fit"
+            className="btn-accent rounded-full px-5 py-2 text-xs font-semibold sm:col-span-2 lg:col-span-4 sm:w-fit"
           >
             Save Manual Lead
           </button>
@@ -195,7 +207,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && fetchLeads()}
-            placeholder="Search code, name, email, company..."
+            placeholder="Search code, name, email, phone, company..."
             className="surface-card w-full rounded-xl py-2.5 pr-3.5 pl-9 text-xs text-white placeholder:text-neutral-500 focus:border-[#18E0C0] focus:outline-none"
           />
         </div>
@@ -230,6 +242,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                 <tr>
                   <th className="px-4 py-3.5">Ref</th>
                   <th className="px-4 py-3.5">Prospect</th>
+                  <th className="px-4 py-3.5">Phone / WhatsApp</th>
                   <th className="px-4 py-3.5">Service</th>
                   <th className="px-4 py-3.5">Budget (USD)</th>
                   <th className="px-4 py-3.5">Stage</th>
@@ -240,12 +253,19 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
               <tbody className="divide-y divide-white/5">
                 {visibleLeads.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-muted">
+                    <td colSpan={8} className="px-4 py-8 text-center text-muted">
                       No leads matching your filters yet.
                     </td>
                   </tr>
                 ) : (
-                  visibleLeads.map((l) => (
+                  visibleLeads.map((l) => {
+                    const digits = (l.phone || "").replace(/\D/g, "");
+                    const waUrl = digits
+                      ? `https://wa.me/${digits}?text=${encodeURIComponent(
+                          `Hi ${l.name.split(" ")[0]}, this is Softwave Solutions following up on your booking ${l.referenceCode}.`
+                        )}`
+                      : null;
+                    return (
                     <tr key={l.id} className="transition-colors hover:bg-white/[0.02]">
                       <td className="px-4 py-3.5 font-mono font-bold text-[#18E0C0]">
                         {l.referenceCode}
@@ -257,7 +277,35 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                       </td>
                       <td className="px-4 py-3.5">
                         <p className="font-semibold text-white">{l.name}</p>
-                        <p className="text-muted">{l.email}</p>
+                        <p className="text-muted">
+                          {l.company ? `${l.company} • ` : ""}
+                          {l.email}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        {l.phone ? (
+                          <div className="flex flex-col gap-1">
+                            <a
+                              href={`tel:${l.phone}`}
+                              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-white hover:text-[#18E0C0]"
+                            >
+                              <Phone className="h-3 w-3 text-[#18E0C0]" />
+                              {l.phone}
+                            </a>
+                            {waUrl && (
+                              <a
+                                href={waUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex w-fit items-center gap-1 rounded-full bg-[#25D366]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#25D366] hover:bg-[#25D366]/25"
+                              >
+                                <MessageCircle className="h-2.5 w-2.5" /> WhatsApp
+                              </a>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-muted">—</span>
+                        )}
                       </td>
                       <td className="px-4 py-3.5 text-muted">{l.service?.title || "—"}</td>
                       <td className="px-4 py-3.5 font-mono text-emerald-400">
@@ -286,7 +334,8 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                         </Link>
                       </td>
                     </tr>
-                  ))
+                  );
+                  })
                 )}
               </tbody>
             </table>
@@ -313,6 +362,11 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                     >
                       <p className="font-mono text-[10px] text-[#18E0C0]">{l.referenceCode}</p>
                       <p className="mt-1 font-semibold text-white">{l.name}</p>
+                      {l.phone && (
+                        <p className="mt-1 truncate font-mono text-[10px] text-[#25D366]">
+                          {l.phone}
+                        </p>
+                      )}
                       {l.budgetMinUsd != null && (
                         <p className="mt-1 font-mono text-[11px] text-emerald-400">
                           ${l.budgetMinUsd.toLocaleString()}+
