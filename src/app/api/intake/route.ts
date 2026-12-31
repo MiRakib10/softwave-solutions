@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createPublicSupabase } from "@/lib/supabase/server";
 import { apiError, zodToApiError } from "@/lib/security/errors";
-import { getClientIp } from "@/lib/security/csrf";
+import { getClientIp, verifyCsrfOrigin } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/integrations/ratelimit";
 import { verifyTurnstileToken } from "@/lib/integrations/turnstile";
 import { generateReferenceCode, signConfirmationToken } from "@/lib/security/tokens";
@@ -34,6 +34,10 @@ const supabaseIntakeSchema = z
   .strict();
 
 export async function POST(req: NextRequest) {
+  if (req.headers.get("origin") && !verifyCsrfOrigin(req)) {
+    return apiError(403, "FORBIDDEN", "Invalid request origin.");
+  }
+
   const ip = getClientIp(req);
   const rl = await checkRateLimit("intake", ip);
   if (!rl.allowed) {
@@ -110,7 +114,12 @@ export async function POST(req: NextRequest) {
   }
 
   const intakeToken = signConfirmationToken(referenceCode, 86400);
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : req.nextUrl.origin)
+  ).replace(/\/$/, "");
   const confirmationUrl = `${baseUrl}/book/confirmed/${referenceCode}?token=${intakeToken}`;
 
   await sendEmailSafe({

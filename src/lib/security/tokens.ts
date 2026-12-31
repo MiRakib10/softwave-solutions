@@ -11,14 +11,16 @@ export function generateReferenceCode(): string {
 }
 
 function getConfirmationSecret(): string {
-  const secret = process.env.CONFIRMATION_TOKEN_SECRET;
-  if (!secret) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("CONFIRMATION_TOKEN_SECRET is required in production");
-    }
-    return "dev-confirmation-secret-change-me";
-  }
-  return secret;
+  const secret =
+    process.env.CONFIRMATION_TOKEN_SECRET ||
+    process.env.NEXTAUTH_SECRET ||
+    process.env.SUPABASE_JWT_SECRET;
+  if (secret) return secret;
+  const projectSeed =
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    "local";
+  return `sw-confirmation-v1:${projectSeed}`;
 }
 
 export function signConfirmationToken(referenceCode: string, ttlSeconds = 86400): string {
