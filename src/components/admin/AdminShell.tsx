@@ -17,7 +17,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageSquare,
   Plus,
   Search,
   Settings,
@@ -34,7 +33,6 @@ interface AdminShellProps {
   };
   badges: {
     newLeads: number;
-    openChats: number;
     workCount: number;
   };
   signOutAction: () => Promise<void>;
@@ -73,13 +71,6 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
       icon: Users,
       show: canSeeLeads,
       badge: badges.newLeads,
-    },
-    {
-      href: "/admin/chat",
-      label: "Live Chat Inbox",
-      icon: MessageSquare,
-      show: canSeeLeads,
-      badge: badges.openChats,
     },
     {
       href: "/admin/work",

@@ -13,15 +13,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const supabase = await createServerSupabase();
   const canSeeLeads = admin.role === "OWNER" || admin.role === "ADMIN";
 
-  const [newLeadsRes, openChatsRes, workRes] = await Promise.all([
+  const [newLeadsRes, workRes] = await Promise.all([
     canSeeLeads
       ? supabase.from("leads").select("*", { count: "exact", head: true }).eq("stage", "NEW")
-      : Promise.resolve({ count: 0 }),
-    canSeeLeads
-      ? supabase
-          .from("chat_conversations")
-          .select("*", { count: "exact", head: true })
-          .eq("status", "OPEN")
       : Promise.resolve({ count: 0 }),
     supabase.from("case_studies").select("*", { count: "exact", head: true }),
   ]);
@@ -38,7 +32,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       admin={admin}
       badges={{
         newLeads: newLeadsRes.count || 0,
-        openChats: openChatsRes.count || 0,
         workCount: workRes.count || 0,
       }}
       signOutAction={signOutAction}

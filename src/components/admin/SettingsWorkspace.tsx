@@ -207,16 +207,7 @@ export function SettingsWorkspace({
                 onChange={(e) => setShowWhatsapp(e.target.checked)}
                 className="h-4 w-4 accent-[#18E0C0]"
               />
-              <span>Show WhatsApp Button</span>
-            </label>
-            <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm">
-              <input
-                type="checkbox"
-                checked={showLiveChat}
-                onChange={(e) => setShowLiveChat(e.target.checked)}
-                className="h-4 w-4 accent-[#18E0C0]"
-              />
-              <span>Show Realtime Live Chat Drawer</span>
+              <span>Show WhatsApp Free Consultation Button</span>
             </label>
           </div>
 

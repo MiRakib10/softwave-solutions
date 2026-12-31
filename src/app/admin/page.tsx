@@ -7,7 +7,6 @@ import {
   DollarSign,
   FolderKanban,
   ImagePlus,
-  MessageSquare,
   Plus,
   Users,
 } from "lucide-react";
@@ -41,24 +40,16 @@ export default async function AdminDashboardPage() {
     ]);
 
   let leads: Array<Record<string, unknown>> = [];
-  let openChats = 0;
 
   if (canSeeLeads) {
-    const [{ data: leadRows }, { count: chatCount }] = await Promise.all([
-      supabase
-        .from("leads")
-        .select(
-          "id, reference_code, name, company, email, stage, source, needs_review, budget_min_usd, budget_max_usd, created_at"
-        )
-        .order("created_at", { ascending: false })
-        .limit(50),
-      supabase
-        .from("chat_conversations")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "OPEN"),
-    ]);
+    const { data: leadRows } = await supabase
+      .from("leads")
+      .select(
+        "id, reference_code, name, company, email, stage, source, needs_review, budget_min_usd, budget_max_usd, created_at"
+      )
+      .order("created_at", { ascending: false })
+      .limit(50);
     leads = leadRows || [];
-    openChats = chatCount || 0;
   }
 
   const newLeads = leads.filter((l) => l.stage === "NEW").length;
@@ -81,8 +72,8 @@ export default async function AdminDashboardPage() {
               Welcome back, {admin.name || "Owner"}
             </h1>
             <p className="mt-1 text-xs text-muted sm:text-sm">
-              Manage your live portfolio with cover photos, respond to incoming leads &amp; realtime
-              chats, and update studio services from one workspace.
+              Manage your live portfolio with cover photos, track incoming bookings &amp; leads, and
+              update studio services from one workspace.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -95,11 +86,11 @@ export default async function AdminDashboardPage() {
             </Link>
             {canSeeLeads && (
               <Link
-                href="/admin/chat"
+                href="/admin/leads"
                 className="surface-card inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold hover:border-[#18E0C0]/60 sm:text-sm"
               >
-                <MessageSquare className="h-4 w-4 text-[#18E0C0]" />
-                <span>Live Chat ({openChats})</span>
+                <Users className="h-4 w-4 text-[#18E0C0]" />
+                <span>Leads CRM ({leads.length})</span>
               </Link>
             )}
           </div>
@@ -107,7 +98,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* KPI Metrics Row */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         {canSeeLeads && (
           <>
             <Link
@@ -122,18 +113,6 @@ export default async function AdminDashboardPage() {
               <p className="mt-1 font-mono text-[10px] text-muted">
                 {leads.length} total in CRM →
               </p>
-            </Link>
-
-            <Link
-              href="/admin/chat"
-              className="surface-card group rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-[#18E0C0]/50"
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] text-muted uppercase">Open Live Chats</span>
-                <MessageSquare className="h-4 w-4 text-emerald-400" />
-              </div>
-              <p className="mt-3 font-display text-3xl font-bold text-emerald-400">{openChats}</p>
-              <p className="mt-1 font-mono text-[10px] text-muted">Supabase Realtime →</p>
             </Link>
 
             <div className="surface-card rounded-2xl p-5">
@@ -242,7 +221,7 @@ export default async function AdminDashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-display text-lg font-bold">Recent Leads &amp; Bookings</h2>
-                <p className="text-xs text-muted">Live submissions from #book &amp; Live Chat</p>
+                <p className="text-xs text-muted">Live submissions from #book &amp; CRM</p>
               </div>
               <Link
                 href="/admin/leads"

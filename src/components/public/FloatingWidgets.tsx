@@ -1,281 +1,56 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { MessageCircle, MessageSquare, Send, X } from "lucide-react";
-import { createBrowserSupabase } from "@/lib/supabase/client";
-import { readStoredUtm } from "./UTMProvider";
 import type { PublicSiteSettings } from "@/lib/services/public-data";
 
-interface ChatMsg {
-  id: string;
-  senderType: "VISITOR" | "ADMIN" | "SYSTEM";
-  body: string;
-  createdAt: string;
+function WhatsAppLogo({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="16" cy="16" r="16" fill="#25D366" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M23.09 8.91A9.85 9.85 0 0 0 16.08 6c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L6.1 26l5.28-1.38a9.87 9.87 0 0 0 4.7 1.2h.01c5.45 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7.01Zm-7.01 15.24h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.13.82.84-3.05-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.23 8.24Zm4.52-6.17c-.25-.12-1.46-.72-1.69-.8-.22-.09-.39-.13-.55.12-.17.25-.64.8-.79.97-.14.16-.29.19-.54.06-.25-.12-1.04-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.83-.2-.48-.41-.42-.56-.42h-.47c-.17 0-.44.06-.66.31-.23.25-.87.85-.87 2.06 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.2-.57.2-1.07.14-1.17-.06-.1-.22-.16-.47-.29Z"
+        fill="#FFFFFF"
+      />
+    </svg>
+  );
 }
 
 export function FloatingWidgets({ settings }: { settings: PublicSiteSettings }) {
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [visitorName, setVisitorName] = useState("");
-  const [visitorEmail, setVisitorEmail] = useState("");
-  const [initialMessage, setInitialMessage] = useState("");
-  const [starting, setStarting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  if (!settings.showWhatsappWidget) return null;
 
-  const [conversationId, setConversationId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMsg[]>([]);
-  const [draft, setDraft] = useState("");
-  const [connected, setConnected] = useState(false);
-
-  const bottomRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  useEffect(() => {
-    if (!conversationId) return;
-    const supabase = createBrowserSupabase();
-    const channel = supabase
-      .channel(`chat:${conversationId}`)
-      .on("broadcast", { event: "message:new" }, ({ payload }) => {
-        const msg = payload as ChatMsg;
-        setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
-      })
-      .subscribe((status) => {
-        setConnected(status === "SUBSCRIBED");
-      });
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [conversationId]);
-
-  const handleStartChat = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setStarting(true);
-    try {
-      const utm = readStoredUtm();
-      const res = await fetch("/api/chat/sessions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          visitorName: visitorName.trim(),
-          visitorEmail: visitorEmail.trim(),
-          turnstileToken: "client-turnstile-token",
-          ...(initialMessage.trim() ? { initialMessage: initialMessage.trim() } : {}),
-          ...(utm.utmSource ? { utmSource: utm.utmSource } : {}),
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json?.error?.message || "Could not start chat session.");
-        return;
-      }
-      setConversationId(json.conversationId);
-      if (initialMessage.trim()) {
-        setMessages([
-          {
-            id: crypto.randomUUID(),
-            senderType: "VISITOR",
-            body: initialMessage.trim(),
-            createdAt: new Date().toISOString(),
-          },
-        ]);
-      }
-    } catch {
-      setError("Could not start live chat. Please use the booking form.");
-    } finally {
-      setStarting(false);
-    }
-  };
-
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = draft.trim();
-    if (!text || !conversationId) return;
-    setDraft("");
-    setError(null);
-
-    const optimistic: ChatMsg = {
-      id: crypto.randomUUID(),
-      senderType: "VISITOR",
-      body: text,
-      createdAt: new Date().toISOString(),
-    };
-    setMessages((prev) => [...prev, optimistic]);
-
-    try {
-      const supabase = createBrowserSupabase();
-      await supabase.from("chat_messages").insert({
-        conversation_id: conversationId,
-        sender_type: "VISITOR",
-        body: text,
-      });
-    } catch {
-      setError("Could not deliver message.");
-    }
-  };
-
-  const whatsappHref = `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(
-    settings.whatsappTemplate
+  const cleanPhone = settings.whatsappNumber.replace(/[^\d]/g, "");
+  const whatsappHref = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+    settings.whatsappTemplate || "Hello Softwave Solutions! I would like a free consultation."
   )}`;
 
-  if (!settings.showWhatsappWidget && !settings.showLiveChatWidget) return null;
-
   return (
-    <>
-      <div className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-2.5">
-        {settings.showWhatsappWidget && (
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Chat on WhatsApp"
-            className="surface-card inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-mono text-xs font-medium shadow-xl"
-          >
-            <MessageCircle className="h-4 w-4 text-[#25D366]" />
-            <span>WhatsApp</span>
-          </a>
-        )}
-
-        {settings.showLiveChatWidget && (
-          <button
-            type="button"
-            onClick={() => setDrawerOpen((v) => !v)}
-            aria-label="Open live chat"
-            className="btn-accent inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-mono text-xs font-bold shadow-xl"
-          >
-            <MessageSquare className="h-4 w-4" />
-            <span>Live Chat</span>
-          </button>
-        )}
-      </div>
-
-      {drawerOpen && settings.showLiveChatWidget && (
-        <div
-          role="dialog"
-          aria-label="Softwave Live Chat"
-          className="surface-card fixed right-5 bottom-24 z-50 flex h-[470px] w-[350px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-3xl shadow-2xl"
-        >
-          <div className="flex items-center justify-between border-b border-subtle bg-[#111115] px-5 py-3.5 text-[#F4F4F0]">
-            <div>
-              <p className="font-display text-sm font-bold">Softwave Live Desk</p>
-              <p className="font-mono text-[11px] text-[#18E0C0]">
-                {conversationId
-                  ? connected
-                    ? "● Realtime Connected"
-                    : "Connecting..."
-                  : "Supabase Realtime Chat"}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(false)}
-              aria-label="Close chat"
-              className="rounded-full p-1.5 text-neutral-400 hover:bg-white/10 hover:text-white"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {!conversationId ? (
-            <form onSubmit={handleStartChat} className="flex flex-1 flex-col gap-3 p-4">
-              <p className="text-xs leading-relaxed text-muted">
-                Share your name and email to open a live channel with our architects.
-              </p>
-              {error && (
-                <p className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-400">
-                  {error}
-                </p>
-              )}
-              <input
-                type="text"
-                required
-                placeholder="Your name"
-                value={visitorName}
-                onChange={(e) => setVisitorName(e.target.value)}
-                className="rounded-xl border border-subtle bg-black/20 px-3.5 py-2.5 text-sm focus:border-[#18E0C0] focus:outline-none"
-              />
-              <input
-                type="email"
-                required
-                placeholder="Work email"
-                value={visitorEmail}
-                onChange={(e) => setVisitorEmail(e.target.value)}
-                className="rounded-xl border border-subtle bg-black/20 px-3.5 py-2.5 text-sm focus:border-[#18E0C0] focus:outline-none"
-              />
-              <textarea
-                rows={3}
-                placeholder="How can we help? (optional)"
-                value={initialMessage}
-                onChange={(e) => setInitialMessage(e.target.value)}
-                className="rounded-xl border border-subtle bg-black/20 px-3.5 py-2.5 text-sm focus:border-[#18E0C0] focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={starting}
-                className="btn-accent mt-auto rounded-full py-2.5 text-xs font-bold disabled:opacity-50"
-              >
-                {starting ? "Starting..." : "Start Live Chat"}
-              </button>
-            </form>
-          ) : (
-            <>
-              <div className="flex-1 space-y-2.5 overflow-y-auto p-3.5">
-                {messages.length === 0 && (
-                  <p className="text-center font-mono text-xs text-muted">
-                    Connected. Send your first message below.
-                  </p>
-                )}
-                {messages.map((m) => (
-                  <div
-                    key={m.id}
-                    className={`flex ${m.senderType === "VISITOR" ? "justify-end" : "justify-start"}`}
-                  >
-                    <div
-                      className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-wrap ${
-                        m.senderType === "VISITOR"
-                          ? "bg-[#18E0C0] font-medium text-[#0A0A0C]"
-                          : "surface-card"
-                      }`}
-                    >
-                      {m.body}
-                    </div>
-                  </div>
-                ))}
-                <div ref={bottomRef} />
-              </div>
-
-              {error && (
-                <div className="bg-red-500/10 px-3 py-1.5 text-[11px] text-red-400">{error}</div>
-              )}
-
-              <form
-                onSubmit={handleSendMessage}
-                className="flex items-center gap-2 border-t border-subtle p-2.5"
-              >
-                <input
-                  type="text"
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Write a message..."
-                  maxLength={2000}
-                  className="flex-1 rounded-xl border border-subtle bg-black/20 px-3 py-2 text-xs focus:border-[#18E0C0] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={!draft.trim()}
-                  aria-label="Send message"
-                  className="btn-accent inline-flex h-8 w-8 items-center justify-center rounded-xl disabled:opacity-40"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                </button>
-              </form>
-            </>
-          )}
-        </div>
-      )}
-    </>
+    <div className="fixed right-5 bottom-5 z-40">
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-cursor="CHAT"
+        aria-label="Free Consultation on WhatsApp"
+        className="surface-card group inline-flex items-center gap-3 rounded-full border-[#25D366]/45 py-2.5 pr-5 pl-3 shadow-[0_14px_38px_-12px_rgba(37,211,102,0.45)] transition-all duration-300 hover:-translate-y-1 hover:border-[#25D366] hover:shadow-[0_18px_42px_-10px_rgba(37,211,102,0.6)]"
+      >
+        <span className="relative flex shrink-0 items-center justify-center">
+          <span className="absolute -inset-1 animate-ping rounded-full bg-[#25D366]/30 [animation-duration:2.4s]" />
+          <WhatsAppLogo className="relative h-8 w-8 transition-transform duration-300 group-hover:scale-110" />
+        </span>
+        <span className="flex flex-col leading-tight">
+          <span className="font-mono text-[9px] font-bold tracking-widest text-[#25D366] uppercase">
+            WhatsApp • Online
+          </span>
+          <span className="font-display text-xs font-bold sm:text-sm">Free Consultation</span>
+        </span>
+      </a>
+    </div>
   );
 }
