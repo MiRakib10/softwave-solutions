@@ -1,11 +1,12 @@
-# Database & Storage Design — v2.1
+# Database & Storage Design — v2.2
 ## Softwave Solutions — Supabase PostgreSQL 17 + RLS + Storage
 
 | Field | Details |
 | :--- | :--- |
-| **Version** | 2.1 (Live Schema on Supabase `softwave-solution` / `muximrqhwuahkpxootrf`, `ap-southeast-1`) |
+| **Version** | 2.2 (Live Schema on Supabase `softwave-solution` / `muximrqhwuahkpxootrf`, `ap-southeast-1`) |
 | **Applied Migrations** | 1. `init_softwave_schema` <br/> 2. `consolidate_select_rls_policies` <br/> 3. `create_portfolio_media_bucket` |
 | **Security Posture** | RLS enabled on all 9 `public` tables + `storage.objects`; 0 table/RLS errors and 0 performance warnings from Supabase Advisors. |
+| **Related Docs** | [design.md](./design.md) • [prd.md](./prd.md) • [architecture.md](./architecture.md) • [api-spec.md](./api-spec.md) • [dfd.md](./dfd.md) |
 
 ---
 
@@ -18,7 +19,7 @@ erDiagram
   SERVICES ||--o{ LEADS : requested_for
   LEADS ||--o{ MEETINGS : schedules
   LEADS ||--o{ LEAD_ACTIVITIES : logs
-  LEADS ||--o| CHAT_CONVERSATIONS : converted_from
+  LEADS ||--o| CHAT_CONVERSATIONS : legacy_optional
   CHAT_CONVERSATIONS ||--o{ CHAT_MESSAGES : contains
   PORTFOLIO_MEDIA_BUCKET ||--o{ CASE_STUDIES : stores_cover_photo
 ```
@@ -51,7 +52,12 @@ $$;
 ## 3. PostgreSQL Tables (`public` Schema — 9 Tables)
 
 1. **`public.admin_users`** — Maps Supabase `auth.users(id)` (`ON DELETE CASCADE`) to `email`, `name`, `role` (`OWNER` | `ADMIN` | `EDITOR`), `is_active`.
-2. **`public.site_settings`** — Singleton row (`id = 'global'`) storing `company_name` (`Softwave Solutions`), `availability_badge`, `working_hours_label`, `calcom_event_slug`, `bdt_per_usd_rate`, `fx_updated_at`, `email`, `phone`, `whatsapp_number`, `whatsapp_template`, `show_whatsapp_widget`, `show_live_chat_widget`, `chat_offline_message`, `social_links`, `admin_alert_emails`.
+2. **`public.site_settings`** — Singleton row (`id = 'global'`) storing:
+   - `company_name` (`'Softwave Solutions'`)
+   - `availability_badge`, `working_hours_label`, `calcom_event_slug`, `bdt_per_usd_rate`, `fx_updated_at`
+   - `email`, `phone`, `whatsapp_number`, `whatsapp_template` (`'Hello Softwave Solutions! I would like to book a free consultation.'`)
+   - `show_whatsapp_widget` (`true`), `show_live_chat_widget` (`false` — Live Chat retired in v2.2 in favor of WhatsApp Free Consultation)
+   - `chat_offline_message`, `social_links`, `admin_alert_emails`.
 3. **`public.services`** — Published engineering capabilities (`id`, `slug` UNIQUE, `title`, `short_desc`, `full_desc`, `deliverables text[]`, `stack text[]`, `starting_price_usd`, `starting_price_bdt`, `min_weeks`, `max_weeks`, `sort_order`, `is_published`, `archived_at`).
 4. **`public.case_studies`** — Portfolio items (`id`, `slug` UNIQUE, `service_id`, `title`, `client_name`, `category` (`WEB_SAAS` | `MOBILE` | `AI_ML` | `BACKEND_CLOUD`), `year`, `headline_metric`, `summary`, `challenge`, `solution`, `impact`, `stack text[]`, `cover_image_url`, `cover_object_key`, `cover_preset`, `seo_title`, `seo_description`, `status` (`DRAFT` | `PUBLISHED` | `ARCHIVED`), `published_at`).
 5. **`public.leads`** — Consultation bookings & CRM leads (`id`, `reference_code` UNIQUE `SW-XXXXXX`, `source` (`BOOKING` | `INQUIRY` | `LIVE_CHAT` | `CAL_DIRECT` | `MANUAL`), `needs_review`, `name`, `email`, `company`, `phone`, `service_id`, `engagement_model`, `currency`, `budget_min_orig`, `budget_max_orig`, `budget_min_usd`, `budget_max_usd`, `fx_rate_used`, `project_brief`, `stage` (`NEW` | `QUALIFIED` | `CALL_BOOKED` | `PROPOSAL_SENT` | `WON` | `LOST`), `utm_source`, `utm_medium`, `utm_campaign`, `referrer`, `client_timezone`, `consent_at`, `anonymized_at`).
@@ -62,8 +68,8 @@ $$;
      WHERE status = 'CONFIRMED';
    ```
 7. **`public.lead_activities`** — Audit & internal note timeline (`id`, `lead_id`, `author_id`, `type` (`CREATED` | `STAGE_CHANGE` | `NOTE` | `BOOKING_CREATED` | `BOOKING_RESCHEDULED` | `BOOKING_CANCELLED` | `EMAIL_FAILED`), `body`, `created_at`).
-8. **`public.chat_conversations`** — Visitor live chat sessions (`id`, `visitor_name`, `visitor_email`, `visitor_token_hash`, `status` (`OPEN` | `CLOSED`), `lead_id`, `last_message_at`, `last_message_preview`, `unread_admin_count`), published to `supabase_realtime`.
-9. **`public.chat_messages`** — Plain-text chat messages (`id`, `conversation_id`, `sender_type` (`VISITOR` | `ADMIN` | `SYSTEM`), `body`, `created_at`), published to `supabase_realtime`.
+8. **`public.chat_conversations`** *(Retained / Inactive in v2.2)* — Preserved with RLS enabled for historical/optional compatibility; no longer exposed in the public UI or Admin navigation.
+9. **`public.chat_messages`** *(Retained / Inactive in v2.2)* — Preserved with RLS enabled for historical/optional compatibility.
 
 ---
 
@@ -90,13 +96,13 @@ Created by migration `create_portfolio_media_bucket`:
 | `case_studies` | `SELECT` (`status = 'PUBLISHED'`) | Single consolidated `SELECT`; `INSERT`/`UPDATE`/`DELETE` `OWNER`/`ADMIN`/`EDITOR` |
 | `leads` | `INSERT` (`consent_at IS NOT NULL`) | `SELECT`/`INSERT`/`UPDATE`/`DELETE` `OWNER`/`ADMIN` only (`EDITOR` blocked) |
 | `meetings` / `lead_activities` | None | `OWNER`/`ADMIN` only |
-| `chat_conversations` / `chat_messages` | Scoped inserts via server API | `OWNER`/`ADMIN` full access + Realtime subscription |
+| `chat_conversations` / `chat_messages` | Scoped inserts (inactive in UI) | `OWNER`/`ADMIN` only |
 | `admin_users` | None | `SELECT` own row or `OWNER`; `INSERT`/`UPDATE`/`DELETE` `OWNER` only |
 
 ---
 
 ## 6. Seeded Production Baseline
-- `site_settings`: 1 row (`id = 'global'`, `company_name = 'Softwave Solutions'`)
+- `site_settings`: 1 row (`id = 'global'`, `company_name = 'Softwave Solutions'`, `show_whatsapp_widget = true`, `show_live_chat_widget = false`, `whatsapp_template = 'Hello Softwave Solutions! I would like to book a free consultation.'`)
 - `services`: 4 published core services
 - `case_studies`: 3 published showcase case studies
 - `admin_users` + `auth.users`: 1 active `OWNER` account (`admin@softwavesolution.com` — rotate default password in Supabase Auth Dashboard before public launch)

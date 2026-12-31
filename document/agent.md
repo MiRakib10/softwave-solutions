@@ -1,4 +1,4 @@
-# Agent Engineering Guide — Softwave Solutions (v2.1)
+# Agent Engineering Guide — Softwave Solutions (v2.2)
 
 Follow these non-negotiable rules whenever editing, debugging, or deploying this repository.
 
@@ -12,13 +12,20 @@ Follow these non-negotiable rules whenever editing, debugging, or deploying this
 
 ---
 
-## 2. UI, Brand & Motion Invariants
+## 2. UI, Brand & Motion Invariants (see [design.md](./design.md))
 - **Brand Name:** Always **`Softwave Solutions`** (plural) across UI, metadata, and `public.site_settings`.
+- **Logo Color Palette (NO Cyber-Lime `#C8FF3E`):**
+  - Dark Mode: Obsidian-Navy `#070B12`, Card `#0E1420`, **Sea-Green `#18E0C0`** & **Ocean-Blue `#22B8F6`**.
+  - Light Mode (`html.light`): Arctic-White `#F4F8FC`, Card `#FFFFFF`, Deep Navy `#07192C`, **Deep Sea-Teal `#0A8A7D`** & **Ocean-Blue `#0284C7`**. Keep `.always-dark` on the navy poster frame and dark portfolio cover cards.
+- **Tailwind CSS v4 Arbitrary Utilities:** Never put spaces inside arbitrary shadow/color brackets (e.g. `shadow-[0_0_30px_rgba(24,224,192,0.6)]` — no spaces after commas).
 - **Clean Public Navbar (`src/components/public/Navbar.tsx`):** **NEVER** add an Admin link or USD/BDT currency switcher to the public navbar. Keep the slow **1.25s** radial Light/Dark theme toggle (`startViewTransition` + `.theme-transitioning` fallback).
-- **Hero & Poster Timing (`src/components/public/SoftwaveHeroStage.tsx`):**
-  - Both Live Capabilities (Headline + Live Code-to-Product) and the Poster spotlights auto-transition on a **5-second (`5000ms`)** cycle with slow 1-character code typing (~4.2s).
-  - Preserve `public/images/logo-name.png` and the updated 2×4 `public/images/cover-softwave.png` (including ML & Deep Learning, AI Solutions, Agentic AI).
-- **Admin Theme Consistency:** Keep all `/admin/*` views in the unified dark Obsidian (`#0A0A0C`) + Charcoal (`#111115`) + Cyber-Lime (`#C8FF3E`) executive design system (no unstyled white tables).
+- **Hero & Poster (`src/components/public/SoftwaveHeroStage.tsx`):**
+  - Do NOT re-add a code-typing editor to the top hero; keep the animated **3×3 Poster** (`public/images/cover-softwave.png` including Mobile Apps, Web Development, Backend & API, Cloud & Deployment, ML & Deep Learning, AI Solutions, Agentic AI, **Digital Marketing**, and Maintenance) paired with the synchronized **4-second (`4000ms`)** headline & spotlight cycle.
+- **Layered Futuristic Background (`AmbientBackdrop.tsx` + `SoftwaveWaveCanvas.tsx`):**
+  - Keep both the site-wide futuristic digital abstract canvas (`AmbientBackdrop.tsx`) and the hero kinetic wave canvas (`SoftwaveWaveCanvas.tsx`) adaptive to Dark/Light mode, hidden-tab paused, and `prefers-reduced-motion` safe.
+- **Floating Conversion CTA (`FloatingWidgets.tsx`):**
+  - Do NOT re-enable Live Chat in the public UI or Admin navigation unless explicitly requested. Keep the official green **WhatsApp "Free Consultation"** button (`#25D366` logo SVG + `wa.me` deep link).
+- **Admin Theme Consistency:** Keep all `/admin/*` views in the unified dark Obsidian-Navy (`#070B12`) + Slate (`#0E1420`) + Sea-Green/Ocean-Blue (`#18E0C0` / `#22B8F6`) executive design system.
 
 ---
 

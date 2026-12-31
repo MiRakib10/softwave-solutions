@@ -1,11 +1,12 @@
-# API & Realtime Specification — v2.1
+# API Specification — v2.2
 ## Softwave Solutions — Next.js 15 Route Handlers + Supabase
 
 | Field | Details |
 | :--- | :--- |
-| **Version** | 2.1 (Live Production Endpoints on `https://softwave-solutions.vercel.app`) |
+| **Version** | 2.2 (Live Production Endpoints on `https://softwave-solutions.vercel.app`) |
 | **Auth Mechanism** | Supabase Auth SSR cookies issued by `POST /api/admin/login`, enforced via `requireAdminApi()` + PostgreSQL/Storage RLS. |
 | **CSRF Protection** | All non-GET admin mutations verify `Origin` against same-origin `x-forwarded-host`/`host`, `req.nextUrl.origin`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, and `NEXT_PUBLIC_SITE_URL`. |
+| **Related Docs** | [design.md](./design.md) • [prd.md](./prd.md) • [architecture.md](./architecture.md) • [database.md](./database.md) • [dfd.md](./dfd.md) |
 
 ---
 
@@ -15,9 +16,9 @@
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/health` | Probes live Supabase `public.site_settings`. Returns `200 { status: "ok", db: "up", provider: "supabase" }` or `503 { status: "degraded", db: "down" }`. | Public (`no-store`) |
 | `POST` | `/api/intake` | Submits `#book` / `/book` consultation lead. Validates Zod `.strict()`, Turnstile, Upstash Redis 5/hr/IP, normalizes USD/BDT, creates `SW-XXXXXX` lead in `public.leads`, returns `201 { referenceCode, confirmationToken }`. | Public + Turnstile + Rate Limit |
-| `POST` | `/api/chat/sessions` | Starts visitor live chat session in `public.chat_conversations` (and optional first message in `chat_messages`), returning `{ conversationId, visitorToken }`. | Public + Turnstile + Rate Limit |
-| `POST` | `/api/chat/conversations/[id]/messages` | Appends a visitor message authenticated by `x-visitor-token` hash match. | Scoped `visitorToken` |
 | `POST` | `/api/webhooks/calcom` | Verifies Cal.com HMAC signature and syncs `BOOKING_CREATED` / `RESCHEDULED` / `CANCELLED` into `public.meetings`. | Raw-body HMAC |
+
+> **Note on Live Chat (v2.2):** The floating Live Chat UI and Admin Chat navigation were retired in v2.2 in favor of direct **WhatsApp "Free Consultation"** (`https://wa.me/...`). Underlying `/api/chat/*` and `/api/admin/chat/*` handlers remain protected by RBAC/RLS as inactive legacy endpoints.
 
 ---
 
@@ -46,24 +47,14 @@
 
 ---
 
-## 4. Admin Services, Settings, Leads CRM & Live Chat Endpoints (Supabase)
+## 4. Admin Services, Settings & Leads CRM Endpoints (Supabase)
 
 | Method | Path | Roles | Behavior |
 | :--- | :--- | :--- | :--- |
 | `GET` / `POST` | `/api/admin/services` | `OWNER`, `ADMIN`, `EDITOR` | Lists or creates rows in `public.services` with instant ISR revalidation. |
 | `PATCH` | `/api/admin/services/[id]` | `OWNER`, `ADMIN`, `EDITOR` | Updates service details, pricing, timeline, publish flag, or archive timestamp. |
-| `GET` / `PATCH` | `/api/admin/settings/site` | `OWNER`, `ADMIN` | Reads or updates singleton `public.site_settings` (`id = 'global'`) with instant revalidation. |
+| `GET` / `PATCH` | `/api/admin/settings/site` | `OWNER`, `ADMIN` | Reads or updates singleton `public.site_settings` (`id = 'global'`, including `whatsapp_number`, `whatsapp_template`, `show_whatsapp_widget`) with instant revalidation. |
 | `GET` / `POST` | `/api/admin/leads` | `OWNER`, `ADMIN` | Queries/searches `public.leads` or creates a manual lead (`source = 'MANUAL'`). |
 | `PATCH` | `/api/admin/leads/[id]` | `OWNER`, `ADMIN` | Updates lead stage/fields and logs `STAGE_CHANGE` in `public.lead_activities`. |
-| `POST` | `/api/admin/leads/[id]/notes` | `OWNER`, `ADMIN` | Appends an internal admin `NOTE` to `public.lead_activities` (blocks anonymised leads). |
+| `POST` | `/api/admin/leads/[id]/notes` | `OWNER`, `ADMIN` | Appends an internal admin `NOTE` to `public.lead_activities` (blocks anonymized leads). |
 | `GET` | `/api/admin/leads/export` | `OWNER`, `ADMIN` | Streams formula-escaped CSV (`csvSafe`) of leads. |
-| `GET` | `/api/admin/chat/conversations` | `OWNER`, `ADMIN` | Lists open/closed visitor chats with unread counts. |
-| `PATCH` | `/api/admin/chat/conversations/[id]` | `OWNER`, `ADMIN` | Marks conversation read (`unread_admin_count = 0`) or closes it. |
-| `GET` / `POST` | `/api/admin/chat/conversations/[id]/messages` | `OWNER`, `ADMIN` | Loads thread history or persists an admin reply to `public.chat_messages`. |
-| `POST` | `/api/admin/chat/conversations/[id]/convert` | `OWNER`, `ADMIN` | Idempotently converts chat conversation into a CRM lead (`source = 'LIVE_CHAT'`). |
-
----
-
-## 5. Supabase Realtime Contracts
-- **Admin Inbox Channel (`admin-chat-realtime`):** Subscribes to `postgres_changes` on `public.chat_conversations` (`*`) and `public.chat_messages` (`INSERT`) — authorized by `OWNER`/`ADMIN` RLS.
-- **Visitor Broadcast Channel (`chat:<conversation_id>`):** Admin replies persist via `POST /api/admin/chat/conversations/[id]/messages` and broadcast `event: "message:new"` so visitors receive messages instantaneously without polling.
