@@ -6,6 +6,7 @@ import { Footer } from "@/components/public/Footer";
 import { FloatingWidgets } from "@/components/public/FloatingWidgets";
 import { SoftwaveMotion } from "@/components/public/SoftwaveMotion";
 import { CustomCursor } from "@/components/public/CustomCursor";
+import { AmbientBackdrop } from "@/components/public/AmbientBackdrop";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const settings = await getPublicSiteSettings();
@@ -15,7 +16,8 @@ export default async function PublicLayout({ children }: { children: React.React
       <UTMProvider />
       <SoftwaveMotion />
       <CustomCursor />
-      <div className="flex min-h-screen flex-col">
+      <AmbientBackdrop />
+      <div className="relative z-10 flex min-h-screen flex-col">
         <Navbar companyName={settings.companyName} />
         <main className="flex-1">{children}</main>
         <Footer settings={settings} />

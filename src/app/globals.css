@@ -484,6 +484,192 @@ h1, h2, h3, h4, .font-display {
   animation: cursorClickRipple 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* ==================== SITE-WIDE AMBIENT BACKGROUND ANIMATIONS ==================== */
+.sw-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(110px);
+  will-change: transform, opacity;
+}
+
+.sw-orb-1 {
+  top: -12%;
+  left: -8%;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(24, 224, 192, 0.16) 0%, rgba(24, 224, 192, 0) 70%);
+  animation: swOrbDriftA 22s ease-in-out infinite;
+}
+
+.sw-orb-2 {
+  top: 38%;
+  right: -10%;
+  width: 580px;
+  height: 580px;
+  background: radial-gradient(circle, rgba(34, 184, 246, 0.15) 0%, rgba(34, 184, 246, 0) 70%);
+  animation: swOrbDriftB 26s ease-in-out infinite;
+}
+
+.sw-orb-3 {
+  bottom: -14%;
+  left: 28%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(24, 224, 192, 0.11) 0%, rgba(34, 184, 246, 0.08) 45%, transparent 72%);
+  animation: swOrbDriftC 28s ease-in-out infinite;
+}
+
+html.light .sw-orb-1 {
+  background: radial-gradient(circle, rgba(10, 138, 125, 0.14) 0%, rgba(10, 138, 125, 0) 70%);
+}
+
+html.light .sw-orb-2 {
+  background: radial-gradient(circle, rgba(2, 132, 199, 0.13) 0%, rgba(2, 132, 199, 0) 70%);
+}
+
+html.light .sw-orb-3 {
+  background: radial-gradient(circle, rgba(10, 138, 125, 0.1) 0%, rgba(2, 132, 199, 0.08) 45%, transparent 72%);
+}
+
+@keyframes swOrbDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate3d(70px, 55px, 0) scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes swOrbDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(-85px, -45px, 0) scale(1.1);
+    opacity: 0.95;
+  }
+}
+
+@keyframes swOrbDriftC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.96);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(60px, -65px, 0) scale(1.08);
+    opacity: 0.95;
+  }
+}
+
+/* Subtle slow-drifting architectural grid */
+.sw-ambient-grid {
+  position: absolute;
+  inset: -48px;
+  background-image:
+    linear-gradient(rgba(24, 224, 192, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 184, 246, 0.032) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 25%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 25%, transparent 95%);
+  animation: swGridDrift 24s linear infinite;
+}
+
+html.light .sw-ambient-grid {
+  background-image:
+    linear-gradient(rgba(10, 138, 125, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(2, 132, 199, 0.055) 1px, transparent 1px);
+}
+
+@keyframes swGridDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(64px, 64px, 0);
+  }
+}
+
+/* Subtle rising / falling fiber-optic data streaks */
+.sw-beam {
+  position: absolute;
+  width: 1px;
+  height: 170px;
+  border-radius: 9999px;
+  opacity: 0;
+  will-change: transform, opacity;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(24, 224, 192, 0.45) 55%,
+    rgba(34, 184, 246, 0.65) 100%
+  );
+  box-shadow: 0 0 12px rgba(24, 224, 192, 0.35);
+}
+
+html.light .sw-beam {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(10, 138, 125, 0.34) 55%,
+    rgba(2, 132, 199, 0.45) 100%
+  );
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.2);
+}
+
+.sw-beam-1 {
+  left: 11%;
+  top: -180px;
+  animation: swBeamFall 9.5s cubic-bezier(0.35, 0, 0.65, 1) 0.5s infinite;
+}
+
+.sw-beam-2 {
+  left: 31%;
+  top: -180px;
+  height: 130px;
+  animation: swBeamFall 12s cubic-bezier(0.35, 0, 0.65, 1) 3.8s infinite;
+}
+
+.sw-beam-3 {
+  left: 54%;
+  top: -180px;
+  height: 190px;
+  animation: swBeamFall 11s cubic-bezier(0.35, 0, 0.65, 1) 1.6s infinite;
+}
+
+.sw-beam-4 {
+  left: 76%;
+  top: -180px;
+  height: 145px;
+  animation: swBeamFall 13.5s cubic-bezier(0.35, 0, 0.65, 1) 5.2s infinite;
+}
+
+.sw-beam-5 {
+  left: 90%;
+  top: -180px;
+  height: 160px;
+  animation: swBeamFall 10.5s cubic-bezier(0.35, 0, 0.65, 1) 7.4s infinite;
+}
+
+@keyframes swBeamFall {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  82% {
+    opacity: 0.52;
+  }
+  100% {
+    transform: translate3d(0, calc(100vh + 240px), 0);
+    opacity: 0;
+  }
+}
+
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   [data-sw-reveal] {
@@ -496,8 +682,14 @@ h1, h2, h3, h4, .font-display {
   .sw-float-a,
   .sw-float-b,
   .sw-scanline,
+  .sw-orb,
+  .sw-ambient-grid,
+  .sw-beam,
   .marquee-track {
     animation: none !important;
+  }
+  .sw-beam {
+    display: none !important;
   }
 }
 
