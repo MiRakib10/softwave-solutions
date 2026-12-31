@@ -101,7 +101,7 @@ export function SoftwaveMotion() {
     >
       <div
         ref={progressRef}
-        className="h-full origin-left scale-x-0 bg-[#C8FF3E] shadow-[0_0_12px_rgba(200,255,62,0.85)] transition-transform duration-150 ease-out"
+        className="h-full origin-left scale-x-0 bg-[#18E0C0] shadow-[0_0_12px_rgba(24, 224, 192,0.85)] transition-transform duration-150 ease-out"
       />
     </div>
   );

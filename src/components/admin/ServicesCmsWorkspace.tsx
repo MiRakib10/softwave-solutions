@@ -163,15 +163,15 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
   return (
     <div className="space-y-6">
       {toast && (
-        <div className="fixed right-5 bottom-5 z-[120] flex items-center gap-2 rounded-2xl border border-[#C8FF3E]/50 bg-[#121417] px-4 py-3 text-xs text-white shadow-2xl">
-          <CheckCircle2 className="h-4 w-4 text-[#C8FF3E]" />
+        <div className="fixed right-5 bottom-5 z-[120] flex items-center gap-2 rounded-2xl border border-[#18E0C0]/50 bg-[#121417] px-4 py-3 text-xs text-white shadow-2xl">
+          <CheckCircle2 className="h-4 w-4 text-[#18E0C0]" />
           <span>{toast}</span>
         </div>
       )}
 
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <span className="font-mono text-[11px] tracking-[0.2em] text-[#C8FF3E] uppercase">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-[#18E0C0] uppercase">
             // Capabilities CMS
           </span>
           <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Engineering Services</h1>
@@ -193,11 +193,11 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
         {items.map((s) => (
           <div
             key={s.id}
-            className="surface-card flex flex-col justify-between rounded-2xl p-6 transition-all hover:border-[#C8FF3E]/45"
+            className="surface-card flex flex-col justify-between rounded-2xl p-6 transition-all hover:border-[#18E0C0]/45"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold text-[#C8FF3E]">
+                <span className="font-mono text-xs font-bold text-[#18E0C0]">
                   #{String(s.sort_order).padStart(2, "0")}
                 </span>
                 <div className="flex items-center gap-2">
@@ -241,7 +241,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                 <button
                   type="button"
                   onClick={() => openEdit(s)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-subtle bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-white hover:border-[#C8FF3E]/60 hover:text-[#C8FF3E]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-subtle bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-white hover:border-[#18E0C0]/60 hover:text-[#18E0C0]"
                 >
                   <Pencil className="h-3 w-3" /> Edit
                 </button>
@@ -256,7 +256,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                     </>
                   ) : (
                     <>
-                      <Eye className="h-3.5 w-3.5 text-[#C8FF3E]" /> Publish
+                      <Eye className="h-3.5 w-3.5 text-[#18E0C0]" /> Publish
                     </>
                   )}
                 </button>
@@ -265,7 +265,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                 href={`/services/${s.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#C8FF3E] hover:underline"
+                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#18E0C0] hover:underline"
               >
                 Page <ArrowUpRight className="h-3 w-3" />
               </Link>
@@ -306,7 +306,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                   value={form.title}
                   onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
                   placeholder="Agentic AI & Automation"
-                  className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                  className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                 />
               </div>
 
@@ -319,7 +319,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                   required
                   value={form.shortDesc}
                   onChange={(e) => setForm((p) => ({ ...p, shortDesc: e.target.value }))}
-                  className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                  className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                 />
               </div>
 
@@ -332,7 +332,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                     type="number"
                     value={form.startingPriceUsd}
                     onChange={(e) => setForm((p) => ({ ...p, startingPriceUsd: e.target.value }))}
-                    className="w-full rounded-xl border border-subtle bg-black/30 px-3 py-2 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-black/30 px-3 py-2 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -343,7 +343,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                     type="number"
                     value={form.minWeeks}
                     onChange={(e) => setForm((p) => ({ ...p, minWeeks: e.target.value }))}
-                    className="w-full rounded-xl border border-subtle bg-black/30 px-3 py-2 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-black/30 px-3 py-2 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -354,7 +354,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                     type="number"
                     value={form.maxWeeks}
                     onChange={(e) => setForm((p) => ({ ...p, maxWeeks: e.target.value }))}
-                    className="w-full rounded-xl border border-subtle bg-black/30 px-3 py-2 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-black/30 px-3 py-2 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -365,7 +365,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                     type="number"
                     value={form.sortOrder}
                     onChange={(e) => setForm((p) => ({ ...p, sortOrder: e.target.value }))}
-                    className="w-full rounded-xl border border-subtle bg-black/30 px-3 py-2 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-black/30 px-3 py-2 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -377,7 +377,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                 <input
                   value={form.deliverablesCsv}
                   onChange={(e) => setForm((p) => ({ ...p, deliverablesCsv: e.target.value }))}
-                  className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                  className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                 />
               </div>
 
@@ -388,7 +388,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                 <input
                   value={form.stackCsv}
                   onChange={(e) => setForm((p) => ({ ...p, stackCsv: e.target.value }))}
-                  className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                  className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                 />
               </div>
 
@@ -398,7 +398,7 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                     type="checkbox"
                     checked={form.isPublished}
                     onChange={(e) => setForm((p) => ({ ...p, isPublished: e.target.checked }))}
-                    className="h-4 w-4 accent-[#C8FF3E]"
+                    className="h-4 w-4 accent-[#18E0C0]"
                   />
                   <span>Published on site</span>
                 </label>

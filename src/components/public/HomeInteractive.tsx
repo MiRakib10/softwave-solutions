@@ -236,7 +236,7 @@ export function HomeInteractive({
         className="hero-grid-bg relative overflow-hidden border-b border-subtle pt-14 pb-16 sm:pt-20 sm:pb-24"
       >
         <SoftwaveWaveCanvas />
-        <div className="sw-aura pointer-events-none absolute -top-24 left-1/2 h-[360px] w-[720px] -translate-x-1/2 rounded-full bg-[#C8FF3E]/12 blur-[115px]" />
+        <div className="sw-aura pointer-events-none absolute -top-24 left-1/2 h-[360px] w-[720px] -translate-x-1/2 rounded-full bg-[#18E0C0]/12 blur-[115px]" />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Softwave Solutions Kinetic Hero Stage */}
@@ -250,7 +250,7 @@ export function HomeInteractive({
               </div>
               <div className="flex items-baseline gap-1 font-display text-3xl font-bold sm:text-4xl">
                 <span>{caseStudies.length}</span>
-                <span className="text-[#C8FF3E]">+</span>
+                <span className="text-[#18E0C0]">+</span>
               </div>
               <p className="mt-1.5 text-xs text-muted">Published case studies</p>
             </div>
@@ -260,7 +260,7 @@ export function HomeInteractive({
               </div>
               <div className="flex items-baseline gap-1 font-display text-3xl font-bold sm:text-4xl">
                 <span>{services.length}</span>
-                <span className="text-[#C8FF3E]">.</span>
+                <span className="text-[#18E0C0]">.</span>
               </div>
               <p className="mt-1.5 text-xs text-muted">End-to-end engineering</p>
             </div>
@@ -278,7 +278,7 @@ export function HomeInteractive({
                 Avg. Response
               </div>
               <div className="flex items-baseline gap-1 font-display text-3xl font-bold sm:text-4xl">
-                <span className="text-[#C8FF3E]">&lt;</span>24
+                <span className="text-[#18E0C0]">&lt;</span>24
                 <span className="ml-0.5 font-mono text-lg text-muted">hrs</span>
               </div>
               <p className="mt-1.5 text-xs text-muted">Direct architect review</p>
@@ -287,8 +287,8 @@ export function HomeInteractive({
         </div>
       </section>
 
-      {/* INFINITE LIME MARQUEE STRIP */}
-      <div className="overflow-hidden border-b border-subtle bg-[#C8FF3E] py-3.5 text-[#0A0A0C] select-none">
+      {/* INFINITE SEA-GREEN TO OCEAN-BLUE MARQUEE STRIP */}
+      <div className="overflow-hidden border-b border-subtle bg-gradient-to-r from-[#18E0C0] via-[#1CD0DF] to-[#22B8F6] py-3.5 text-[#04101c] select-none">
         <div className="marquee-track font-display text-sm font-bold tracking-wider uppercase sm:text-base">
           {repeatedMarquee.map((title, i) => (
             <span key={`${title}-${i}`} className="mx-6 inline-flex items-center gap-6">
@@ -303,7 +303,7 @@ export function HomeInteractive({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div data-sw-reveal="fade-up" className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <span className="font-mono text-xs tracking-[0.2em] text-[#C8FF3E] uppercase">
+              <span className="font-mono text-xs tracking-[0.2em] text-[#18E0C0] uppercase">
                 // Capabilities
               </span>
               <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl">
@@ -329,14 +329,14 @@ export function HomeInteractive({
               >
                 <div>
                   <div className="mb-6 flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold tracking-wider text-[#C8FF3E]">
+                    <span className="font-mono text-xs font-semibold tracking-wider text-[#18E0C0]">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-subtle transition-colors group-hover:bg-[#C8FF3E] group-hover:text-[#0A0A0C]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-subtle transition-colors group-hover:bg-[#18E0C0] group-hover:text-[#0A0A0C]">
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </div>
-                  <h3 className="mb-2 font-display text-xl font-bold transition-colors group-hover:text-[#C8FF3E] sm:text-2xl">
+                  <h3 className="mb-2 font-display text-xl font-bold transition-colors group-hover:text-[#18E0C0] sm:text-2xl">
                     {srv.title}
                   </h3>
                   <p className="text-sm leading-relaxed text-muted">{srv.shortDesc}</p>
@@ -361,7 +361,7 @@ export function HomeInteractive({
       <section id="about" className="border-b border-subtle py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div data-sw-reveal="fade-up" className="mb-14 max-w-3xl">
-            <span className="font-mono text-xs tracking-[0.2em] text-[#C8FF3E] uppercase">
+            <span className="font-mono text-xs tracking-[0.2em] text-[#18E0C0] uppercase">
               // Why Softwave
             </span>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl">
@@ -382,7 +382,7 @@ export function HomeInteractive({
                   <span className="rounded-full border border-subtle bg-white/5 px-2.5 py-1 font-mono text-xs">
                     MODEL 01
                   </span>
-                  <Users className="h-5 w-5 text-[#C8FF3E]" />
+                  <Users className="h-5 w-5 text-[#18E0C0]" />
                 </div>
                 <h3 className="mb-3 font-display text-2xl font-bold">Dedicated Dev Squad</h3>
                 <p className="text-sm leading-relaxed text-muted">
@@ -391,36 +391,36 @@ export function HomeInteractive({
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm">
                   <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-[#C8FF3E]" /> Flexible monthly retainer
+                    <Check className="h-4 w-4 text-[#18E0C0]" /> Flexible monthly retainer
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-[#C8FF3E]" /> Direct daily standups
+                    <Check className="h-4 w-4 text-[#18E0C0]" /> Direct daily standups
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-[#C8FF3E]" /> Zero hiring overhead
+                    <Check className="h-4 w-4 text-[#18E0C0]" /> Zero hiring overhead
                   </li>
                 </ul>
               </div>
               <button
                 type="button"
                 onClick={() => jumpToBooking(services[0]?.id, "DEDICATED_SQUAD")}
-                className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#C8FF3E] hover:underline"
+                className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#18E0C0] hover:underline"
               >
                 Discuss Squad Setup <ArrowRight className="h-4 w-4" />
               </button>
             </div>
 
             {/* MODEL 02 */}
-            <div data-sw-reveal="fade-up" data-sw-delay="140" className="surface-card sw-spotlight relative flex flex-col justify-between overflow-hidden rounded-2xl border-[#C8FF3E]/40 p-7">
-              <div className="absolute top-0 right-0 rounded-bl-xl bg-[#C8FF3E] px-3 py-1 font-mono text-[10px] font-bold tracking-wider text-[#0A0A0C] uppercase">
+            <div data-sw-reveal="fade-up" data-sw-delay="140" className="surface-card sw-spotlight relative flex flex-col justify-between overflow-hidden rounded-2xl border-[#18E0C0]/40 p-7">
+              <div className="absolute top-0 right-0 rounded-bl-xl bg-[#18E0C0] px-3 py-1 font-mono text-[10px] font-bold tracking-wider text-[#0A0A0C] uppercase">
                 Most Popular
               </div>
               <div>
                 <div className="mb-6 flex items-center justify-between">
-                  <span className="rounded-full border border-[#C8FF3E]/30 bg-[#C8FF3E]/10 px-2.5 py-1 font-mono text-xs text-[#C8FF3E]">
+                  <span className="rounded-full border border-[#18E0C0]/30 bg-[#18E0C0]/10 px-2.5 py-1 font-mono text-xs text-[#18E0C0]">
                     MODEL 02
                   </span>
-                  <Rocket className="h-5 w-5 text-[#C8FF3E]" />
+                  <Rocket className="h-5 w-5 text-[#18E0C0]" />
                 </div>
                 <h3 className="mb-3 font-display text-2xl font-bold">Fixed-Scope MVP</h3>
                 <p className="text-sm leading-relaxed text-muted">
@@ -429,20 +429,20 @@ export function HomeInteractive({
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm">
                   <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-[#C8FF3E]" /> Guaranteed timeline &amp; budget
+                    <Check className="h-4 w-4 text-[#18E0C0]" /> Guaranteed timeline &amp; budget
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-[#C8FF3E]" /> Editorial UI + Full-stack code
+                    <Check className="h-4 w-4 text-[#18E0C0]" /> Editorial UI + Full-stack code
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-[#C8FF3E]" /> 30-day post-launch warranty
+                    <Check className="h-4 w-4 text-[#18E0C0]" /> 30-day post-launch warranty
                   </li>
                 </ul>
               </div>
               <button
                 type="button"
                 onClick={() => jumpToBooking(services[1]?.id, "FIXED_MVP")}
-                className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#C8FF3E] hover:underline"
+                className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#18E0C0] hover:underline"
               >
                 Scope Your MVP <ArrowRight className="h-4 w-4" />
               </button>
@@ -455,7 +455,7 @@ export function HomeInteractive({
                   <span className="rounded-full border border-subtle bg-white/5 px-2.5 py-1 font-mono text-xs">
                     MODEL 03
                   </span>
-                  <Cpu className="h-5 w-5 text-[#C8FF3E]" />
+                  <Cpu className="h-5 w-5 text-[#18E0C0]" />
                 </div>
                 <h3 className="mb-3 font-display text-2xl font-bold">
                   AI &amp; Modernization Sprint
@@ -466,20 +466,20 @@ export function HomeInteractive({
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm">
                   <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-[#C8FF3E]" /> 2–4 week rapid delivery
+                    <Check className="h-4 w-4 text-[#18E0C0]" /> 2–4 week rapid delivery
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-[#C8FF3E]" /> Explainable AI &amp; benchmarks
+                    <Check className="h-4 w-4 text-[#18E0C0]" /> Explainable AI &amp; benchmarks
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-[#C8FF3E]" /> Production Docker handover
+                    <Check className="h-4 w-4 text-[#18E0C0]" /> Production Docker handover
                   </li>
                 </ul>
               </div>
               <button
                 type="button"
                 onClick={() => jumpToBooking(services[2]?.id, "AI_SPRINT")}
-                className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#C8FF3E] hover:underline"
+                className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#18E0C0] hover:underline"
               >
                 Plan AI Sprint <ArrowRight className="h-4 w-4" />
               </button>
@@ -507,7 +507,7 @@ export function HomeInteractive({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div data-sw-reveal="fade-up" className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
-              <span className="font-mono text-xs tracking-[0.2em] text-[#C8FF3E] uppercase">
+              <span className="font-mono text-xs tracking-[0.2em] text-[#18E0C0] uppercase">
                 // Selected Work
               </span>
               <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl">
@@ -521,7 +521,7 @@ export function HomeInteractive({
                 onClick={() => setActiveCategory("ALL")}
                 className={`rounded-full px-3.5 py-1.5 font-mono text-xs transition-all ${
                   activeCategory === "ALL"
-                    ? "bg-[#C8FF3E] font-bold text-[#0A0A0C]"
+                    ? "bg-[#18E0C0] font-bold text-[#0A0A0C]"
                     : "surface-card text-muted hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -534,7 +534,7 @@ export function HomeInteractive({
                   onClick={() => setActiveCategory(cat)}
                   className={`rounded-full px-3.5 py-1.5 font-mono text-xs transition-all ${
                     activeCategory === cat
-                      ? "bg-[#C8FF3E] font-bold text-[#0A0A0C]"
+                      ? "bg-[#18E0C0] font-bold text-[#0A0A0C]"
                       : "surface-card text-muted hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -579,11 +579,11 @@ export function HomeInteractive({
                   </div>
                   <div className="relative z-10 flex items-end justify-between">
                     {proj.headlineMetric && (
-                      <span className="rounded-lg bg-[#C8FF3E] px-2.5 py-1 font-mono text-[11px] font-bold text-[#0A0A0C]">
+                      <span className="rounded-lg bg-[#18E0C0] px-2.5 py-1 font-mono text-[11px] font-bold text-[#0A0A0C]">
                         {proj.headlineMetric}
                       </span>
                     )}
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white transition-colors group-hover:bg-[#C8FF3E] group-hover:text-[#0A0A0C]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white transition-colors group-hover:bg-[#18E0C0] group-hover:text-[#0A0A0C]">
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </div>
@@ -594,7 +594,7 @@ export function HomeInteractive({
                     <div className="mb-1 font-mono text-[11px] text-muted">
                       {proj.clientName || "Featured Client"}
                     </div>
-                    <h3 className="font-display text-xl font-bold transition-colors group-hover:text-[#C8FF3E]">
+                    <h3 className="font-display text-xl font-bold transition-colors group-hover:text-[#18E0C0]">
                       {proj.title}
                     </h3>
                     <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
@@ -624,7 +624,7 @@ export function HomeInteractive({
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
             {/* Left Editorial Column */}
             <div data-sw-reveal="fade-left" className="lg:col-span-5">
-              <span className="font-mono text-xs tracking-[0.2em] text-[#C8FF3E] uppercase">
+              <span className="font-mono text-xs tracking-[0.2em] text-[#18E0C0] uppercase">
                 // Schedule Discovery
               </span>
               <h2 className="mt-3 font-display text-3xl leading-[1.08] font-bold tracking-tight sm:text-5xl">
@@ -637,7 +637,7 @@ export function HomeInteractive({
 
               <div className="mt-8 space-y-4">
                 <div className="flex items-start gap-3.5">
-                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#C8FF3E]/10 text-[#C8FF3E]">
+                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#18E0C0]/10 text-[#18E0C0]">
                     <Layers className="h-4 w-4" />
                   </div>
                   <div>
@@ -648,7 +648,7 @@ export function HomeInteractive({
                   </div>
                 </div>
                 <div className="flex items-start gap-3.5">
-                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#C8FF3E]/10 text-[#C8FF3E]">
+                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#18E0C0]/10 text-[#18E0C0]">
                     <FileText className="h-4 w-4" />
                   </div>
                   <div>
@@ -659,7 +659,7 @@ export function HomeInteractive({
                   </div>
                 </div>
                 <div className="flex items-start gap-3.5">
-                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#C8FF3E]/10 text-[#C8FF3E]">
+                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#18E0C0]/10 text-[#18E0C0]">
                     <Globe className="h-4 w-4" />
                   </div>
                   <div>
@@ -677,10 +677,10 @@ export function HomeInteractive({
               <div className="surface-card sw-spotlight rounded-3xl p-6 sm:p-8 lg:p-9">
                 {bookingSuccess ? (
                   <div className="py-8 text-center">
-                    <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#C8FF3E]/15 text-[#C8FF3E]">
+                    <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#18E0C0]/15 text-[#18E0C0]">
                       <CheckCircle2 className="h-8 w-8" />
                     </div>
-                    <div className="mb-2 font-mono text-xs tracking-widest text-[#C8FF3E] uppercase">
+                    <div className="mb-2 font-mono text-xs tracking-widest text-[#18E0C0] uppercase">
                       Appointment Request Saved
                     </div>
                     <h3 className="font-display text-2xl font-bold sm:text-3xl">
@@ -695,15 +695,15 @@ export function HomeInteractive({
                     </p>
                     <div className="surface-card mx-auto mt-6 max-w-md space-y-1.5 rounded-2xl p-4 text-left font-mono text-xs text-muted">
                       <div>
-                        <span className="text-[#C8FF3E]">Client:</span> {bookingSuccess.name} (
+                        <span className="text-[#18E0C0]">Client:</span> {bookingSuccess.name} (
                         {bookingSuccess.company})
                       </div>
                       <div>
-                        <span className="text-[#C8FF3E]">Service:</span>{" "}
+                        <span className="text-[#18E0C0]">Service:</span>{" "}
                         {bookingSuccess.serviceTitle} • {bookingSuccess.budgetLabel}
                       </div>
                       <div>
-                        <span className="text-[#C8FF3E]">Schedule:</span> {bookingSuccess.date} at{" "}
+                        <span className="text-[#18E0C0]">Schedule:</span> {bookingSuccess.date} at{" "}
                         {bookingSuccess.slot} ({bookingSuccess.mode})
                       </div>
                     </div>
@@ -711,7 +711,7 @@ export function HomeInteractive({
                       <button
                         type="button"
                         onClick={() => setBookingSuccess(null)}
-                        className="surface-card rounded-full px-5 py-2.5 text-sm font-medium hover:border-[#C8FF3E]/60"
+                        className="surface-card rounded-full px-5 py-2.5 text-sm font-medium hover:border-[#18E0C0]/60"
                       >
                         Book Another Call
                       </button>
@@ -730,7 +730,7 @@ export function HomeInteractive({
                           value={bookName}
                           onChange={(e) => setBookName(e.target.value)}
                           placeholder="Tariq Rahman"
-                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#C8FF3E] focus:outline-none"
+                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#18E0C0] focus:outline-none"
                         />
                       </div>
                       <div>
@@ -742,7 +742,7 @@ export function HomeInteractive({
                           value={bookCompany}
                           onChange={(e) => setBookCompany(e.target.value)}
                           placeholder="FinPulse Ltd."
-                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#C8FF3E] focus:outline-none"
+                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#18E0C0] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -758,7 +758,7 @@ export function HomeInteractive({
                           value={bookEmail}
                           onChange={(e) => setBookEmail(e.target.value)}
                           placeholder="tariq@company.com"
-                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#C8FF3E] focus:outline-none"
+                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#18E0C0] focus:outline-none"
                         />
                       </div>
                       <div>
@@ -770,7 +770,7 @@ export function HomeInteractive({
                           value={bookPhone}
                           onChange={(e) => setBookPhone(e.target.value)}
                           placeholder="+8801700000000"
-                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#C8FF3E] focus:outline-none"
+                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#18E0C0] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -783,7 +783,7 @@ export function HomeInteractive({
                         <select
                           value={bookServiceId}
                           onChange={(e) => setBookServiceId(e.target.value)}
-                          className="w-full rounded-xl border border-subtle bg-[#16161c] px-4 py-3 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                          className="w-full rounded-xl border border-subtle bg-[#16161c] px-4 py-3 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                         >
                           {services.map((s) => (
                             <option key={s.id} value={s.id}>
@@ -799,7 +799,7 @@ export function HomeInteractive({
                         <select
                           value={bookBudgetIdx}
                           onChange={(e) => setBookBudgetIdx(e.target.value)}
-                          className="w-full rounded-xl border border-subtle bg-[#16161c] px-4 py-3 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                          className="w-full rounded-xl border border-subtle bg-[#16161c] px-4 py-3 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                         >
                           {BUDGET_OPTIONS.map((b, i) => (
                             <option key={b.label} value={String(i)}>
@@ -820,7 +820,7 @@ export function HomeInteractive({
                           required
                           value={bookDate}
                           onChange={(e) => setBookDate(e.target.value)}
-                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#C8FF3E] focus:outline-none"
+                          className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#18E0C0] focus:outline-none"
                         />
                       </div>
                       <div>
@@ -830,7 +830,7 @@ export function HomeInteractive({
                         <select
                           value={bookMode}
                           onChange={(e) => setBookMode(e.target.value)}
-                          className="w-full rounded-xl border border-subtle bg-[#16161c] px-4 py-3 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                          className="w-full rounded-xl border border-subtle bg-[#16161c] px-4 py-3 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                         >
                           <option value="Google Meet">Google Meet</option>
                           <option value="Zoom">Zoom</option>
@@ -852,8 +852,8 @@ export function HomeInteractive({
                             onClick={() => setBookSlot(slot)}
                             className={`rounded-xl border px-3.5 py-2 font-mono text-xs transition-all ${
                               bookSlot === slot
-                                ? "border-[#C8FF3E] bg-[#C8FF3E] font-bold text-[#0A0A0C]"
-                                : "surface-card text-muted hover:border-[#C8FF3E]/60"
+                                ? "border-[#18E0C0] bg-[#18E0C0] font-bold text-[#0A0A0C]"
+                                : "surface-card text-muted hover:border-[#18E0C0]/60"
                             }`}
                           >
                             {slot}
@@ -873,7 +873,7 @@ export function HomeInteractive({
                         value={bookBrief}
                         onChange={(e) => setBookBrief(e.target.value)}
                         placeholder="Tell us about what you're building, target launch date, or key AI/engineering challenges..."
-                        className="w-full resize-none rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#C8FF3E] focus:outline-none"
+                        className="w-full resize-none rounded-xl border border-subtle bg-[var(--input-bg)] px-4 py-3 text-sm focus:border-[#18E0C0] focus:outline-none"
                       />
                     </div>
 
@@ -883,11 +883,11 @@ export function HomeInteractive({
                         required
                         checked={bookConsent}
                         onChange={(e) => setBookConsent(e.target.checked)}
-                        className="h-4 w-4 accent-[#C8FF3E]"
+                        className="h-4 w-4 accent-[#18E0C0]"
                       />
                       <span>
                         I agree to Softwave Solutions&apos;s{" "}
-                        <Link href="/privacy" className="underline hover:text-[#C8FF3E]">
+                        <Link href="/privacy" className="underline hover:text-[#18E0C0]">
                           Privacy Policy
                         </Link>
                         .
@@ -926,12 +926,12 @@ export function HomeInteractive({
               type="button"
               onClick={() => setSelectedServiceModal(null)}
               aria-label="Close modal"
-              className="surface-card absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full hover:border-[#C8FF3E]"
+              className="surface-card absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full hover:border-[#18E0C0]"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="mb-2 font-mono text-xs tracking-widest text-[#C8FF3E] uppercase">
+            <div className="mb-2 font-mono text-xs tracking-widest text-[#18E0C0] uppercase">
               Service Capability
             </div>
             <h3 className="mb-2 font-display text-2xl font-bold sm:text-3xl">
@@ -949,7 +949,7 @@ export function HomeInteractive({
                 <ul className="space-y-2 text-sm">
                   {selectedServiceModal.deliverables.map((d) => (
                     <li key={d} className="flex items-center gap-2">
-                      <Check className="h-4 w-4 text-[#C8FF3E]" /> {d}
+                      <Check className="h-4 w-4 text-[#18E0C0]" /> {d}
                     </li>
                   ))}
                 </ul>
@@ -981,7 +981,7 @@ export function HomeInteractive({
               </button>
               <Link
                 href={`/services/${selectedServiceModal.slug}`}
-                className="surface-card inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-sm font-medium hover:border-[#C8FF3E]"
+                className="surface-card inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-sm font-medium hover:border-[#18E0C0]"
               >
                 Full Page <ArrowUpRight className="h-4 w-4" />
               </Link>
@@ -1004,7 +1004,7 @@ export function HomeInteractive({
               type="button"
               onClick={() => setSelectedCaseModal(null)}
               aria-label="Close modal"
-              className="absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white transition-colors hover:bg-[#C8FF3E] hover:text-[#0A0A0C]"
+              className="absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white transition-colors hover:bg-[#18E0C0] hover:text-[#0A0A0C]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -1026,7 +1026,7 @@ export function HomeInteractive({
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
               <div className="relative z-10">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#C8FF3E] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0A0A0C] uppercase">
+                  <span className="rounded-full bg-[#18E0C0] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0A0A0C] uppercase">
                     {CATEGORY_LABELS[selectedCaseModal.category]}
                   </span>
                   <span className="font-mono text-xs text-white/80">
@@ -1041,7 +1041,7 @@ export function HomeInteractive({
 
             <div className="space-y-5 p-6 sm:p-8">
               {selectedCaseModal.headlineMetric && (
-                <div className="inline-flex items-center gap-2 rounded-xl border border-[#C8FF3E]/25 bg-[#C8FF3E]/10 px-3 py-1.5 font-mono text-xs text-[#C8FF3E]">
+                <div className="inline-flex items-center gap-2 rounded-xl border border-[#18E0C0]/25 bg-[#18E0C0]/10 px-3 py-1.5 font-mono text-xs text-[#18E0C0]">
                   <TrendingUp className="h-4 w-4" /> Impact: {selectedCaseModal.headlineMetric}
                 </div>
               )}
@@ -1092,7 +1092,7 @@ export function HomeInteractive({
                 </button>
                 <Link
                   href={`/work/${selectedCaseModal.slug}`}
-                  className="surface-card inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium hover:border-[#C8FF3E]"
+                  className="surface-card inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium hover:border-[#18E0C0]"
                 >
                   Read Full Page <ArrowUpRight className="h-4 w-4" />
                 </Link>

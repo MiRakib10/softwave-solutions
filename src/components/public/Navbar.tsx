@@ -159,7 +159,7 @@ export function Navbar({ companyName }: { companyName: string }) {
           </div>
           <span className="flex items-center font-display text-lg font-bold tracking-tight sm:text-xl">
             <span>{firstWord}</span>
-            <span className="mx-1.5 inline-block h-2 w-2 rounded-full bg-[#C8FF3E] transition-transform duration-300 group-hover:scale-125" />
+            <span className="mx-1.5 inline-block h-2 w-2 rounded-full bg-[#18E0C0] transition-transform duration-300 group-hover:scale-125" />
             <span className="font-normal opacity-80">{restWords}</span>
           </span>
         </Link>
@@ -172,7 +172,7 @@ export function Navbar({ companyName }: { companyName: string }) {
             <Link
               key={link.href}
               href={link.href}
-              className="relative py-1 transition-colors hover:text-[var(--text-primary)] after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-0 after:bg-[#C8FF3E] after:transition-all after:duration-300 hover:after:w-full"
+              className="relative py-1 transition-colors hover:text-[var(--text-primary)] after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-0 after:bg-[#18E0C0] after:transition-all after:duration-300 hover:after:w-full"
             >
               {link.label}
             </Link>
@@ -186,15 +186,15 @@ export function Navbar({ companyName }: { companyName: string }) {
             aria-label="Toggle Light/Dark Theme"
             data-cursor="THEME"
             title={isLight ? "Switch to Obsidian Dark Mode" : "Switch to Editorial Light Mode"}
-            className={`surface-card relative flex h-9 w-9 items-center justify-center rounded-full transition-all hover:border-[#C8FF3E]/70 ${
-              isTransitioning ? "border-[#C8FF3E] shadow-[0_0_20px_rgba(200,255,62,0.45)]" : ""
+            className={`surface-card relative flex h-9 w-9 items-center justify-center rounded-full transition-all hover:border-[#18E0C0]/70 ${
+              isTransitioning ? "border-[#18E0C0] shadow-[0_0_20px_rgba(24, 224, 192,0.45)]" : ""
             }`}
           >
             <span className={isTransitioning ? "theme-icon-spin inline-flex" : "inline-flex"}>
               {isLight ? (
                 <Sun className="h-4 w-4 text-amber-500" />
               ) : (
-                <Moon className="h-4 w-4 text-[#C8FF3E]" />
+                <Moon className="h-4 w-4 text-[#18E0C0]" />
               )}
             </span>
           </button>

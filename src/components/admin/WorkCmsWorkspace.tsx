@@ -48,7 +48,7 @@ export interface AdminWorkItem {
 }
 
 const COVER_PRESETS = [
-  { id: "cover-cyber-lime", label: "Cyber Lime" },
+  { id: "cover-cyber-lime", label: "Sea Green & Blue" },
   { id: "cover-midnight-blue", label: "Midnight Blue" },
   { id: "cover-obsidian-grid", label: "Obsidian Grid" },
   { id: "cover-emerald-flow", label: "Emerald Flow" },
@@ -335,8 +335,8 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
     <div className="space-y-6">
       {/* Toast */}
       {toast && (
-        <div className="fixed right-5 bottom-5 z-[120] flex items-center gap-2.5 rounded-2xl border border-[#C8FF3E]/50 bg-[#121417] px-4 py-3 text-xs font-medium text-white shadow-2xl">
-          <CheckCircle2 className="h-4 w-4 text-[#C8FF3E]" />
+        <div className="fixed right-5 bottom-5 z-[120] flex items-center gap-2.5 rounded-2xl border border-[#18E0C0]/50 bg-[#121417] px-4 py-3 text-xs font-medium text-white shadow-2xl">
+          <CheckCircle2 className="h-4 w-4 text-[#18E0C0]" />
           <span>{toast}</span>
         </div>
       )}
@@ -344,7 +344,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
       {/* Header + Stats */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <span className="font-mono text-[11px] tracking-[0.2em] text-[#C8FF3E] uppercase">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-[#18E0C0] uppercase">
             // Portfolio CMS
           </span>
           <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
@@ -374,7 +374,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
         </div>
         <div className="surface-card rounded-2xl p-4 sm:p-5">
           <p className="font-mono text-[10px] tracking-wider text-muted uppercase">Published Live</p>
-          <p className="mt-1.5 font-display text-2xl font-bold text-[#C8FF3E] sm:text-3xl">
+          <p className="mt-1.5 font-display text-2xl font-bold text-[#18E0C0] sm:text-3xl">
             {publishedCount}
           </p>
         </div>
@@ -395,7 +395,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search projects, clients, or summary..."
-            className="surface-card w-full rounded-xl py-2.5 pr-4 pl-10 text-sm text-white placeholder:text-neutral-500 focus:border-[#C8FF3E] focus:outline-none"
+            className="surface-card w-full rounded-xl py-2.5 pr-4 pl-10 text-sm text-white placeholder:text-neutral-500 focus:border-[#18E0C0] focus:outline-none"
           />
         </div>
 
@@ -407,7 +407,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
               onClick={() => setStatusFilter(st)}
               className={`rounded-full px-3 py-1.5 font-mono text-[11px] transition-all ${
                 statusFilter === st
-                  ? "bg-[#C8FF3E] font-bold text-[#0A0A0C]"
+                  ? "bg-[#18E0C0] font-bold text-[#0A0A0C]"
                   : "surface-card text-muted hover:text-white"
               }`}
             >
@@ -417,7 +417,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as "ALL" | CaseCategory)}
-            className="surface-card rounded-full px-3 py-1.5 font-mono text-[11px] text-white focus:border-[#C8FF3E] focus:outline-none"
+            className="surface-card rounded-full px-3 py-1.5 font-mono text-[11px] text-white focus:border-[#18E0C0] focus:outline-none"
           >
             <option value="ALL">All Categories</option>
             {CATEGORIES.map((c) => (
@@ -432,7 +432,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
       {/* Visual Portfolio Grid */}
       {filtered.length === 0 ? (
         <div className="surface-card flex flex-col items-center justify-center rounded-3xl p-12 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#C8FF3E]/12 text-[#C8FF3E]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#18E0C0]/12 text-[#18E0C0]">
             <ImagePlus className="h-7 w-7" />
           </div>
           <h3 className="mt-4 font-display text-xl font-bold">No matching projects yet</h3>
@@ -453,7 +453,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="surface-card group flex flex-col overflow-hidden rounded-2xl transition-all hover:border-[#C8FF3E]/45"
+              className="surface-card group flex flex-col overflow-hidden rounded-2xl transition-all hover:border-[#18E0C0]/45"
             >
               {/* Cover Photo or Gradient Preview */}
               <div
@@ -489,7 +489,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
 
                 <div className="relative z-10 flex items-end justify-between gap-2">
                   {item.headline_metric ? (
-                    <span className="rounded-lg bg-[#C8FF3E] px-2.5 py-1 font-mono text-[11px] font-bold text-[#0A0A0C]">
+                    <span className="rounded-lg bg-[#18E0C0] px-2.5 py-1 font-mono text-[11px] font-bold text-[#0A0A0C]">
                       {item.headline_metric}
                     </span>
                   ) : (
@@ -532,7 +532,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                     <button
                       type="button"
                       onClick={() => openEditModal(item)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-subtle bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:border-[#C8FF3E]/60 hover:text-[#C8FF3E]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-subtle bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:border-[#18E0C0]/60 hover:text-[#18E0C0]"
                     >
                       <Pencil className="h-3 w-3" /> Edit
                     </button>
@@ -540,12 +540,12 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                       type="button"
                       onClick={() => togglePublish(item)}
                       title={item.status === "PUBLISHED" ? "Move to Draft" : "Publish Live"}
-                      className="inline-flex items-center gap-1 rounded-lg border border-subtle bg-white/[0.03] px-2.5 py-1.5 text-xs text-muted transition-colors hover:border-[#C8FF3E]/50 hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-lg border border-subtle bg-white/[0.03] px-2.5 py-1.5 text-xs text-muted transition-colors hover:border-[#18E0C0]/50 hover:text-white"
                     >
                       {item.status === "PUBLISHED" ? (
                         <EyeOff className="h-3.5 w-3.5" />
                       ) : (
-                        <Eye className="h-3.5 w-3.5 text-[#C8FF3E]" />
+                        <Eye className="h-3.5 w-3.5 text-[#18E0C0]" />
                       )}
                     </button>
                     <button
@@ -564,7 +564,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                         type="button"
                         onClick={() => copyLiveLink(item.slug)}
                         title="Copy shareable project URL"
-                        className="inline-flex items-center rounded-lg border border-subtle bg-white/[0.03] p-1.5 text-muted transition-colors hover:border-[#C8FF3E]/50 hover:text-[#C8FF3E]"
+                        className="inline-flex items-center rounded-lg border border-subtle bg-white/[0.03] p-1.5 text-muted transition-colors hover:border-[#18E0C0]/50 hover:text-[#18E0C0]"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
@@ -572,7 +572,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                         href={`/work/${item.slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#C8FF3E] hover:underline"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#18E0C0] hover:underline"
                       >
                         Live <ArrowUpRight className="h-3 w-3" />
                       </Link>
@@ -591,7 +591,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
           <div className="surface-card relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl p-6 shadow-2xl sm:p-8">
             <div className="flex items-start justify-between gap-4 border-b border-subtle pb-4">
               <div>
-                <p className="font-mono text-[11px] tracking-[0.2em] text-[#C8FF3E] uppercase">
+                <p className="font-mono text-[11px] tracking-[0.2em] text-[#18E0C0] uppercase">
                   // Portfolio Editor
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-bold">
@@ -601,7 +601,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="surface-card flex h-9 w-9 items-center justify-center rounded-full hover:border-[#C8FF3E]"
+                className="surface-card flex h-9 w-9 items-center justify-center rounded-full hover:border-[#18E0C0]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -646,8 +646,8 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                   }}
                   className={`relative overflow-hidden rounded-2xl border-2 border-dashed transition-all ${
                     dragOver
-                      ? "border-[#C8FF3E] bg-[#C8FF3E]/10"
-                      : "border-white/15 bg-black/25 hover:border-[#C8FF3E]/50"
+                      ? "border-[#18E0C0] bg-[#18E0C0]/10"
+                      : "border-white/15 bg-black/25 hover:border-[#18E0C0]/50"
                   }`}
                 >
                   {form.coverImageUrl ? (
@@ -661,7 +661,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30" />
                       <div className="absolute right-3 bottom-3 left-3 flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-lg bg-black/70 px-2.5 py-1 font-mono text-[10px] text-[#C8FF3E]">
+                        <span className="rounded-lg bg-black/70 px-2.5 py-1 font-mono text-[10px] text-[#18E0C0]">
                           ✓ Cover Image Ready
                         </span>
                         <div className="flex gap-2">
@@ -698,14 +698,14 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                     >
                       {uploading ? (
                         <>
-                          <Loader2 className="h-8 w-8 animate-spin text-[#C8FF3E]" />
+                          <Loader2 className="h-8 w-8 animate-spin text-[#18E0C0]" />
                           <p className="mt-3 text-sm font-semibold text-white">
                             Uploading image to Supabase Storage…
                           </p>
                         </>
                       ) : (
                         <>
-                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#C8FF3E]/15 text-[#C8FF3E]">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#18E0C0]/15 text-[#18E0C0]">
                             <ImagePlus className="h-6 w-6" />
                           </div>
                           <p className="mt-3 text-sm font-semibold text-white">
@@ -737,7 +737,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                         }))
                       }
                       placeholder="https://..."
-                      className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2 text-xs text-white focus:border-[#C8FF3E] focus:outline-none"
+                      className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2 text-xs text-white focus:border-[#18E0C0] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -753,7 +753,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                           title={p.label}
                           className={`h-7 w-7 rounded-lg border ${p.id} transition-transform ${
                             form.coverPreset === p.id
-                              ? "scale-110 border-[#C8FF3E] ring-2 ring-[#C8FF3E]/40"
+                              ? "scale-110 border-[#18E0C0] ring-2 ring-[#18E0C0]/40"
                               : "border-white/20 opacity-75 hover:opacity-100"
                           }`}
                         />
@@ -782,7 +782,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                       }));
                     }}
                     placeholder="e.g. NeuroVision Diagnostics AI"
-                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
 
@@ -799,7 +799,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                       setForm((prev) => ({ ...prev, slug: slugify(e.target.value) }));
                     }}
                     placeholder="neurovision-diagnostics-ai"
-                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 font-mono text-xs text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 font-mono text-xs text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -814,7 +814,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                     value={form.clientName}
                     onChange={(e) => setForm((prev) => ({ ...prev, clientName: e.target.value }))}
                     placeholder="FinEdge Ltd."
-                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
 
@@ -827,7 +827,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, category: e.target.value as CaseCategory }))
                     }
-                    className="w-full rounded-xl border border-subtle bg-[#14141a] px-3 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-[#14141a] px-3 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -848,7 +848,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                     required
                     value={form.year}
                     onChange={(e) => setForm((prev) => ({ ...prev, year: e.target.value }))}
-                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
 
@@ -863,7 +863,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                       setForm((prev) => ({ ...prev, headlineMetric: e.target.value }))
                     }
                     placeholder="3.2x Faster Ops"
-                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -878,7 +878,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                   value={form.summary}
                   onChange={(e) => setForm((prev) => ({ ...prev, summary: e.target.value }))}
                   placeholder="One-sentence overview shown on the homepage portfolio card..."
-                  className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                  className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                 />
               </div>
 
@@ -892,7 +892,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                     value={form.challenge}
                     onChange={(e) => setForm((prev) => ({ ...prev, challenge: e.target.value }))}
                     placeholder="What problem was the client facing?"
-                    className="w-full resize-none rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full resize-none rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -904,7 +904,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                     value={form.solution}
                     onChange={(e) => setForm((prev) => ({ ...prev, solution: e.target.value }))}
                     placeholder="How did Softwave Solutions architect & build it?"
-                    className="w-full resize-none rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full resize-none rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -919,7 +919,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                     value={form.impact}
                     onChange={(e) => setForm((prev) => ({ ...prev, impact: e.target.value }))}
                     placeholder="Reduced latency by 65% across 40k daily users"
-                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -931,7 +931,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                     value={form.stackCsv}
                     onChange={(e) => setForm((prev) => ({ ...prev, stackCsv: e.target.value }))}
                     placeholder="Next.js, PyTorch, Supabase, Docker"
-                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                    className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -948,7 +948,7 @@ export function WorkCmsWorkspace({ initialItems }: { initialItems: AdminWorkItem
                         status: e.target.checked ? "PUBLISHED" : "DRAFT",
                       }))
                     }
-                    className="h-4 w-4 accent-[#C8FF3E]"
+                    className="h-4 w-4 accent-[#18E0C0]"
                   />
                   <span className="font-medium text-white">Publish live on website immediately</span>
                 </label>

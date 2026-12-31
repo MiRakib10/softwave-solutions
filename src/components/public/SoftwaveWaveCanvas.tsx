@@ -94,7 +94,7 @@ export function SoftwaveWaveCanvas() {
       ctx.clearRect(0, 0, width, height);
 
       const isLight = document.documentElement.classList.contains("light");
-      const primaryRgb = isLight ? "101, 148, 0" : "200, 255, 62";
+      const primaryRgb = isLight ? "13, 148, 136" : "24, 224, 192";
       const secondaryRgb = isLight ? "14, 116, 144" : "56, 189, 248";
 
       // 1. Draw flowing layered "Softwave" sine ribbons

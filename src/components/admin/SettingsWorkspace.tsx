@@ -86,7 +86,7 @@ export function SettingsWorkspace({
   return (
     <div className="space-y-6">
       <div>
-        <span className="font-mono text-[11px] tracking-[0.2em] text-[#C8FF3E] uppercase">
+        <span className="font-mono text-[11px] tracking-[0.2em] text-[#18E0C0] uppercase">
           // Configuration
         </span>
         <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
@@ -113,7 +113,7 @@ export function SettingsWorkspace({
             </div>
           )}
           {savedMsg && (
-            <div className="flex items-center gap-2 rounded-xl border border-[#C8FF3E]/40 bg-[#C8FF3E]/10 px-4 py-2.5 text-xs text-[#C8FF3E]">
+            <div className="flex items-center gap-2 rounded-xl border border-[#18E0C0]/40 bg-[#18E0C0]/10 px-4 py-2.5 text-xs text-[#18E0C0]">
               <CheckCircle2 className="h-4 w-4" /> {savedMsg}
             </div>
           )}
@@ -126,7 +126,7 @@ export function SettingsWorkspace({
               <input
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
               />
             </div>
             <div>
@@ -136,7 +136,7 @@ export function SettingsWorkspace({
               <input
                 value={availabilityBadge}
                 onChange={(e) => setAvailabilityBadge(e.target.value)}
-                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
               />
             </div>
           </div>
@@ -150,7 +150,7 @@ export function SettingsWorkspace({
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
               />
             </div>
             <div>
@@ -160,7 +160,7 @@ export function SettingsWorkspace({
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
               />
             </div>
           </div>
@@ -173,7 +173,7 @@ export function SettingsWorkspace({
               <input
                 value={whatsappNumber}
                 onChange={(e) => setWhatsappNumber(e.target.value)}
-                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
               />
             </div>
             <div>
@@ -183,7 +183,7 @@ export function SettingsWorkspace({
               <input
                 value={workingHoursLabel}
                 onChange={(e) => setWorkingHoursLabel(e.target.value)}
-                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
               />
             </div>
             <div>
@@ -194,7 +194,7 @@ export function SettingsWorkspace({
                 type="number"
                 value={bdtRate}
                 onChange={(e) => setBdtRate(e.target.value)}
-                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#C8FF3E] focus:outline-none"
+                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
               />
             </div>
           </div>
@@ -205,7 +205,7 @@ export function SettingsWorkspace({
                 type="checkbox"
                 checked={showWhatsapp}
                 onChange={(e) => setShowWhatsapp(e.target.checked)}
-                className="h-4 w-4 accent-[#C8FF3E]"
+                className="h-4 w-4 accent-[#18E0C0]"
               />
               <span>Show WhatsApp Button</span>
             </label>
@@ -214,7 +214,7 @@ export function SettingsWorkspace({
                 type="checkbox"
                 checked={showLiveChat}
                 onChange={(e) => setShowLiveChat(e.target.checked)}
-                className="h-4 w-4 accent-[#C8FF3E]"
+                className="h-4 w-4 accent-[#18E0C0]"
               />
               <span>Show Realtime Live Chat Drawer</span>
             </label>
@@ -239,7 +239,7 @@ export function SettingsWorkspace({
         {isOwner && (
           <section className="surface-card rounded-2xl p-6 lg:col-span-4">
             <div className="flex items-center gap-2 border-b border-subtle pb-3">
-              <ShieldCheck className="h-4 w-4 text-[#C8FF3E]" />
+              <ShieldCheck className="h-4 w-4 text-[#18E0C0]" />
               <h2 className="font-display text-lg font-bold">Admin Accounts</h2>
             </div>
             <ul className="mt-4 space-y-3">
@@ -250,7 +250,7 @@ export function SettingsWorkspace({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-white">{u.name}</span>
-                    <span className="rounded-full border border-[#C8FF3E]/35 bg-[#C8FF3E]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#C8FF3E]">
+                    <span className="rounded-full border border-[#18E0C0]/35 bg-[#18E0C0]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#18E0C0]">
                       {u.role}
                     </span>
                   </div>

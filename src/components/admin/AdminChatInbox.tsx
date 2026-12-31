@@ -160,7 +160,7 @@ export function AdminChatInbox() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="font-mono text-[11px] tracking-[0.2em] text-[#C8FF3E] uppercase">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-[#18E0C0] uppercase">
             // Supabase Realtime
           </span>
           <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Live Chat Inbox</h1>
@@ -168,10 +168,10 @@ export function AdminChatInbox() {
         <div className="surface-card inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[11px]">
           <span
             className={`h-2 w-2 rounded-full ${
-              connected ? "bg-[#C8FF3E] shadow-[0_0_10px_#C8FF3E]" : "bg-amber-400"
+              connected ? "bg-[#18E0C0] shadow-[0_0_10px_#18E0C0]" : "bg-amber-400"
             }`}
           />
-          <span className={connected ? "text-[#C8FF3E]" : "text-amber-300"}>
+          <span className={connected ? "text-[#18E0C0]" : "text-amber-300"}>
             {connected ? "Realtime Connected" : "Connecting…"}
           </span>
         </div>
@@ -195,13 +195,13 @@ export function AdminChatInbox() {
                 type="button"
                 onClick={() => selectConversation(c.id)}
                 className={`w-full border-b border-subtle p-4 text-left text-xs transition-colors hover:bg-white/[0.04] ${
-                  activeId === c.id ? "bg-[#C8FF3E]/10" : ""
+                  activeId === c.id ? "bg-[#18E0C0]/10" : ""
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-white">{c.visitorName}</span>
                   {c.unreadAdminCount > 0 && (
-                    <span className="rounded-full bg-[#C8FF3E] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0A0C]">
+                    <span className="rounded-full bg-[#18E0C0] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0A0C]">
                       {c.unreadAdminCount}
                     </span>
                   )}
@@ -219,7 +219,7 @@ export function AdminChatInbox() {
         <div className="flex flex-col lg:col-span-2">
           {!activeConv ? (
             <div className="flex flex-1 flex-col items-center justify-center p-6 text-center text-xs text-muted">
-              <MessageSquare className="h-8 w-8 text-[#C8FF3E]/40" />
+              <MessageSquare className="h-8 w-8 text-[#18E0C0]/40" />
               <p className="mt-3">Select a conversation on the left to reply in real time.</p>
             </div>
           ) : (
@@ -262,7 +262,7 @@ export function AdminChatInbox() {
                     <div
                       className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-xs whitespace-pre-wrap ${
                         m.senderType === "ADMIN"
-                          ? "bg-[#C8FF3E] font-medium text-[#0A0A0C]"
+                          ? "bg-[#18E0C0] font-medium text-[#0A0A0C]"
                           : "border border-subtle bg-[#16161d] text-white"
                       }`}
                     >
@@ -282,7 +282,7 @@ export function AdminChatInbox() {
                   onChange={(e) => setReply(e.target.value)}
                   placeholder="Type your reply..."
                   maxLength={2000}
-                  className="flex-1 rounded-xl border border-subtle bg-black/40 px-4 py-2.5 text-xs text-white placeholder:text-neutral-500 focus:border-[#C8FF3E] focus:outline-none"
+                  className="flex-1 rounded-xl border border-subtle bg-black/40 px-4 py-2.5 text-xs text-white placeholder:text-neutral-500 focus:border-[#18E0C0] focus:outline-none"
                 />
                 <button
                   type="submit"

@@ -71,10 +71,10 @@ export default async function AdminDashboardPage() {
     <div className="space-y-7">
       {/* Executive Welcome Banner */}
       <div className="surface-card relative overflow-hidden rounded-3xl p-6 sm:p-7">
-        <div className="pointer-events-none absolute -top-20 -right-12 h-56 w-56 rounded-full bg-[#C8FF3E]/12 blur-3xl" />
+        <div className="pointer-events-none absolute -top-20 -right-12 h-56 w-56 rounded-full bg-[#18E0C0]/12 blur-3xl" />
         <div className="relative flex flex-col justify-between gap-5 md:flex-row md:items-center">
           <div>
-            <span className="font-mono text-[11px] tracking-[0.2em] text-[#C8FF3E] uppercase">
+            <span className="font-mono text-[11px] tracking-[0.2em] text-[#18E0C0] uppercase">
               // Softwave Solutions Control Center
             </span>
             <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
@@ -96,9 +96,9 @@ export default async function AdminDashboardPage() {
             {canSeeLeads && (
               <Link
                 href="/admin/chat"
-                className="surface-card inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold hover:border-[#C8FF3E]/60 sm:text-sm"
+                className="surface-card inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold hover:border-[#18E0C0]/60 sm:text-sm"
               >
-                <MessageSquare className="h-4 w-4 text-[#C8FF3E]" />
+                <MessageSquare className="h-4 w-4 text-[#18E0C0]" />
                 <span>Live Chat ({openChats})</span>
               </Link>
             )}
@@ -112,13 +112,13 @@ export default async function AdminDashboardPage() {
           <>
             <Link
               href="/admin/leads"
-              className="surface-card group rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-[#C8FF3E]/50"
+              className="surface-card group rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-[#18E0C0]/50"
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] text-muted uppercase">New Leads</span>
-                <Users className="h-4 w-4 text-[#C8FF3E]" />
+                <Users className="h-4 w-4 text-[#18E0C0]" />
               </div>
-              <p className="mt-3 font-display text-3xl font-bold text-[#C8FF3E]">{newLeads}</p>
+              <p className="mt-3 font-display text-3xl font-bold text-[#18E0C0]">{newLeads}</p>
               <p className="mt-1 font-mono text-[10px] text-muted">
                 {leads.length} total in CRM →
               </p>
@@ -126,7 +126,7 @@ export default async function AdminDashboardPage() {
 
             <Link
               href="/admin/chat"
-              className="surface-card group rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-[#C8FF3E]/50"
+              className="surface-card group rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-[#18E0C0]/50"
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] text-muted uppercase">Open Live Chats</span>
@@ -139,7 +139,7 @@ export default async function AdminDashboardPage() {
             <div className="surface-card rounded-2xl p-5">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] text-muted uppercase">Active Pipeline</span>
-                <DollarSign className="h-4 w-4 text-[#C8FF3E]" />
+                <DollarSign className="h-4 w-4 text-[#18E0C0]" />
               </div>
               <p className="mt-3 font-display text-xl font-bold sm:text-2xl">
                 ${pipelineMin.toLocaleString()}–${pipelineMax.toLocaleString()}
@@ -153,17 +153,17 @@ export default async function AdminDashboardPage() {
 
         <Link
           href="/admin/work"
-          className="surface-card group rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-[#C8FF3E]/50"
+          className="surface-card group rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-[#18E0C0]/50"
         >
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] text-muted uppercase">Published Work</span>
-            <FolderKanban className="h-4 w-4 text-[#C8FF3E]" />
+            <FolderKanban className="h-4 w-4 text-[#18E0C0]" />
           </div>
           <p className="mt-3 font-display text-3xl font-bold">
             {publishedWork ?? 0}{" "}
             <span className="text-base font-normal text-muted">/ {activeServices ?? 0} srv</span>
           </p>
-          <p className="mt-1 font-mono text-[10px] text-[#C8FF3E]">Manage portfolio &amp; pics →</p>
+          <p className="mt-1 font-mono text-[10px] text-[#18E0C0]">Manage portfolio &amp; pics →</p>
         </Link>
       </div>
 
@@ -178,7 +178,7 @@ export default async function AdminDashboardPage() {
             </div>
             <Link
               href="/admin/work"
-              className="inline-flex items-center gap-1 font-mono text-xs text-[#C8FF3E] hover:underline"
+              className="inline-flex items-center gap-1 font-mono text-xs text-[#18E0C0] hover:underline"
             >
               Manage All <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -189,7 +189,7 @@ export default async function AdminDashboardPage() {
               <Link
                 key={w.id}
                 href="/admin/work"
-                className="group overflow-hidden rounded-xl border border-subtle bg-black/25 transition-all hover:border-[#C8FF3E]/50"
+                className="group overflow-hidden rounded-xl border border-subtle bg-black/25 transition-all hover:border-[#18E0C0]/50"
               >
                 <div
                   className={`relative h-28 w-full overflow-hidden ${
@@ -206,12 +206,12 @@ export default async function AdminDashboardPage() {
                     />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
-                  <span className="absolute top-2 right-2 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[9px] text-[#C8FF3E]">
+                  <span className="absolute top-2 right-2 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[9px] text-[#18E0C0]">
                     {w.status}
                   </span>
                 </div>
                 <div className="p-3">
-                  <p className="truncate font-display text-sm font-bold text-white group-hover:text-[#C8FF3E]">
+                  <p className="truncate font-display text-sm font-bold text-white group-hover:text-[#18E0C0]">
                     {w.title}
                   </p>
                   <p className="mt-0.5 font-mono text-[10px] text-muted">
@@ -223,9 +223,9 @@ export default async function AdminDashboardPage() {
 
             <Link
               href="/admin/work?new=1"
-              className="flex min-h-[140px] flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-4 text-center transition-all hover:border-[#C8FF3E]/60 hover:bg-[#C8FF3E]/[0.04]"
+              className="flex min-h-[140px] flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-4 text-center transition-all hover:border-[#18E0C0]/60 hover:bg-[#18E0C0]/[0.04]"
             >
-              <Plus className="h-6 w-6 text-[#C8FF3E]" />
+              <Plus className="h-6 w-6 text-[#18E0C0]" />
               <span className="mt-2 font-display text-xs font-bold text-white">
                 Upload New Project
               </span>
@@ -246,7 +246,7 @@ export default async function AdminDashboardPage() {
               </div>
               <Link
                 href="/admin/leads"
-                className="inline-flex items-center gap-1 font-mono text-xs text-[#C8FF3E] hover:underline"
+                className="inline-flex items-center gap-1 font-mono text-xs text-[#18E0C0] hover:underline"
               >
                 Open CRM <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -265,11 +265,11 @@ export default async function AdminDashboardPage() {
                   <Link
                     key={String(l.id)}
                     href={`/admin/leads/${String(l.id)}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-subtle bg-black/25 p-3.5 text-xs transition-all hover:border-[#C8FF3E]/50"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-subtle bg-black/25 p-3.5 text-xs transition-all hover:border-[#18E0C0]/50"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-white">
-                        <span className="mr-2 font-mono text-[#C8FF3E]">
+                        <span className="mr-2 font-mono text-[#18E0C0]">
                           {String(l.reference_code)}
                         </span>
                         {String(l.name)}
@@ -280,7 +280,7 @@ export default async function AdminDashboardPage() {
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2.5">
-                      <span className="rounded-full border border-[#C8FF3E]/30 bg-[#C8FF3E]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#C8FF3E]">
+                      <span className="rounded-full border border-[#18E0C0]/30 bg-[#18E0C0]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#18E0C0]">
                         {String(l.stage)}
                       </span>
                       <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
@@ -293,23 +293,23 @@ export default async function AdminDashboardPage() {
         ) : (
           <section className="surface-card rounded-2xl p-6 lg:col-span-6">
             <div className="flex items-center gap-2">
-              <Briefcase className="h-4 w-4 text-[#C8FF3E]" />
+              <Briefcase className="h-4 w-4 text-[#18E0C0]" />
               <h2 className="font-display text-lg font-bold">Quick CMS Shortcuts</h2>
             </div>
             <div className="mt-4 space-y-3">
               <Link
                 href="/admin/work"
-                className="flex items-center justify-between rounded-xl border border-subtle bg-black/25 p-4 hover:border-[#C8FF3E]/50"
+                className="flex items-center justify-between rounded-xl border border-subtle bg-black/25 p-4 hover:border-[#18E0C0]/50"
               >
                 <span className="text-sm font-semibold">Manage Case Studies &amp; Photos</span>
-                <ArrowRight className="h-4 w-4 text-[#C8FF3E]" />
+                <ArrowRight className="h-4 w-4 text-[#18E0C0]" />
               </Link>
               <Link
                 href="/admin/services"
-                className="flex items-center justify-between rounded-xl border border-subtle bg-black/25 p-4 hover:border-[#C8FF3E]/50"
+                className="flex items-center justify-between rounded-xl border border-subtle bg-black/25 p-4 hover:border-[#18E0C0]/50"
               >
                 <span className="text-sm font-semibold">Manage Engineering Services</span>
-                <ArrowRight className="h-4 w-4 text-[#C8FF3E]" />
+                <ArrowRight className="h-4 w-4 text-[#18E0C0]" />
               </Link>
             </div>
           </section>
@@ -324,7 +324,7 @@ export default async function AdminDashboardPage() {
               <h2 className="font-display text-lg font-bold">Pipeline Stage Breakdown</h2>
               <p className="text-xs text-muted">Live distribution across all {leads.length} tracked leads</p>
             </div>
-            <span className="font-mono text-[10px] tracking-widest text-[#C8FF3E] uppercase">
+            <span className="font-mono text-[10px] tracking-widest text-[#18E0C0] uppercase">
               LIVE SUPABASE
             </span>
           </div>
@@ -336,16 +336,16 @@ export default async function AdminDashboardPage() {
                 <Link
                   key={stage}
                   href={`/admin/leads`}
-                  className="rounded-xl border border-subtle bg-black/25 p-3.5 transition-all hover:border-[#C8FF3E]/50"
+                  className="rounded-xl border border-subtle bg-black/25 p-3.5 transition-all hover:border-[#18E0C0]/50"
                 >
                   <div className="flex items-center justify-between font-mono text-[10px] text-muted">
                     <span>{stage}</span>
-                    <span className="text-[#C8FF3E]">{pct}%</span>
+                    <span className="text-[#18E0C0]">{pct}%</span>
                   </div>
                   <p className="mt-2 font-display text-2xl font-bold text-white">{count}</p>
                   <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                     <div
-                      className="h-full rounded-full bg-[#C8FF3E]"
+                      className="h-full rounded-full bg-[#18E0C0]"
                       style={{ width: `${Math.max(count > 0 ? 10 : 0, pct)}%` }}
                     />
                   </div>

@@ -161,7 +161,7 @@ export function FloatingWidgets({ settings }: { settings: PublicSiteSettings }) 
           <div className="flex items-center justify-between border-b border-subtle bg-[#111115] px-5 py-3.5 text-[#F4F4F0]">
             <div>
               <p className="font-display text-sm font-bold">Softwave Live Desk</p>
-              <p className="font-mono text-[11px] text-[#C8FF3E]">
+              <p className="font-mono text-[11px] text-[#18E0C0]">
                 {conversationId
                   ? connected
                     ? "● Realtime Connected"
@@ -195,7 +195,7 @@ export function FloatingWidgets({ settings }: { settings: PublicSiteSettings }) 
                 placeholder="Your name"
                 value={visitorName}
                 onChange={(e) => setVisitorName(e.target.value)}
-                className="rounded-xl border border-subtle bg-black/20 px-3.5 py-2.5 text-sm focus:border-[#C8FF3E] focus:outline-none"
+                className="rounded-xl border border-subtle bg-black/20 px-3.5 py-2.5 text-sm focus:border-[#18E0C0] focus:outline-none"
               />
               <input
                 type="email"
@@ -203,14 +203,14 @@ export function FloatingWidgets({ settings }: { settings: PublicSiteSettings }) 
                 placeholder="Work email"
                 value={visitorEmail}
                 onChange={(e) => setVisitorEmail(e.target.value)}
-                className="rounded-xl border border-subtle bg-black/20 px-3.5 py-2.5 text-sm focus:border-[#C8FF3E] focus:outline-none"
+                className="rounded-xl border border-subtle bg-black/20 px-3.5 py-2.5 text-sm focus:border-[#18E0C0] focus:outline-none"
               />
               <textarea
                 rows={3}
                 placeholder="How can we help? (optional)"
                 value={initialMessage}
                 onChange={(e) => setInitialMessage(e.target.value)}
-                className="rounded-xl border border-subtle bg-black/20 px-3.5 py-2.5 text-sm focus:border-[#C8FF3E] focus:outline-none"
+                className="rounded-xl border border-subtle bg-black/20 px-3.5 py-2.5 text-sm focus:border-[#18E0C0] focus:outline-none"
               />
               <button
                 type="submit"
@@ -236,7 +236,7 @@ export function FloatingWidgets({ settings }: { settings: PublicSiteSettings }) 
                     <div
                       className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-wrap ${
                         m.senderType === "VISITOR"
-                          ? "bg-[#C8FF3E] font-medium text-[#0A0A0C]"
+                          ? "bg-[#18E0C0] font-medium text-[#0A0A0C]"
                           : "surface-card"
                       }`}
                     >
@@ -261,7 +261,7 @@ export function FloatingWidgets({ settings }: { settings: PublicSiteSettings }) 
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Write a message..."
                   maxLength={2000}
-                  className="flex-1 rounded-xl border border-subtle bg-black/20 px-3 py-2 text-xs focus:border-[#C8FF3E] focus:outline-none"
+                  className="flex-1 rounded-xl border border-subtle bg-black/20 px-3 py-2 text-xs focus:border-[#18E0C0] focus:outline-none"
                 />
                 <button
                   type="submit"

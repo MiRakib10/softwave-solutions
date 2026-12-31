@@ -107,11 +107,11 @@ export function CustomCursor() {
 
   const ringSizeClass =
     cursorMode === "label"
-      ? "h-[68px] w-[68px] bg-[#C8FF3E] text-[#0A0A0C] border-[#C8FF3E] shadow-[0_0_32px_rgba(200,255,62,0.45)]"
+      ? "h-[68px] w-[68px] bg-[#18E0C0] text-[#0A0A0C] border-[#18E0C0] shadow-[0_0_32px_rgba(24, 224, 192,0.45)]"
       : cursorMode === "pointer"
-        ? "h-12 w-12 border-[#C8FF3E] bg-[#C8FF3E]/12"
+        ? "h-12 w-12 border-[#18E0C0] bg-[#18E0C0]/12"
         : cursorMode === "text"
-          ? "h-7 w-1.5 rounded-full border-[#C8FF3E] bg-[#C8FF3E]/40"
+          ? "h-7 w-1.5 rounded-full border-[#18E0C0] bg-[#18E0C0]/40"
           : "h-9 w-9 border-[var(--cursor-ring)] bg-transparent";
 
   return (

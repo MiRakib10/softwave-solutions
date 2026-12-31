@@ -8,13 +8,13 @@ export function Footer({ settings }: { settings: PublicSiteSettings }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-8 border-b border-subtle pb-16 lg:flex-row lg:items-end">
           <div>
-            <span className="font-mono text-xs tracking-[0.2em] text-[#C8FF3E] uppercase">
+            <span className="font-mono text-xs tracking-[0.2em] text-[#18E0C0] uppercase">
               // Start A Conversation
             </span>
             <h2 className="mt-4 font-display text-4xl leading-[0.98] font-bold tracking-tight sm:text-6xl lg:text-7xl">
               Let&apos;s build something
               <br />
-              <span className="text-[#C8FF3E]">remarkable.</span>
+              <span className="text-[#18E0C0]">remarkable.</span>
             </h2>
           </div>
           <Link
@@ -30,30 +30,30 @@ export function Footer({ settings }: { settings: PublicSiteSettings }) {
         <div className="grid grid-cols-1 gap-5 border-b border-subtle py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div className="surface-card rounded-2xl p-5">
             <div className="mb-2 flex items-center gap-2 font-mono text-xs text-muted uppercase">
-              <MapPin className="h-3.5 w-3.5 text-[#C8FF3E]" /> Office Location
+              <MapPin className="h-3.5 w-3.5 text-[#18E0C0]" /> Office Location
             </div>
             <p className="text-sm font-medium">Dhaka Cantonment, Dhaka, Bangladesh</p>
           </div>
           <div className="surface-card rounded-2xl p-5">
             <div className="mb-2 flex items-center gap-2 font-mono text-xs text-muted uppercase">
-              <Mail className="h-3.5 w-3.5 text-[#C8FF3E]" /> Direct Email
+              <Mail className="h-3.5 w-3.5 text-[#18E0C0]" /> Direct Email
             </div>
             <a
               href={`mailto:${settings.email}`}
-              className="text-sm font-medium transition-colors hover:text-[#C8FF3E]"
+              className="text-sm font-medium transition-colors hover:text-[#18E0C0]"
             >
               {settings.email}
             </a>
           </div>
           <div className="surface-card rounded-2xl p-5">
             <div className="mb-2 flex items-center gap-2 font-mono text-xs text-muted uppercase">
-              <Phone className="h-3.5 w-3.5 text-[#C8FF3E]" /> Phone / WhatsApp
+              <Phone className="h-3.5 w-3.5 text-[#18E0C0]" /> Phone / WhatsApp
             </div>
             <p className="text-sm font-medium">{settings.phone}</p>
           </div>
           <div className="surface-card rounded-2xl p-5">
             <div className="mb-2 flex items-center gap-2 font-mono text-xs text-muted uppercase">
-              <Clock className="h-3.5 w-3.5 text-[#C8FF3E]" /> Working Hours
+              <Clock className="h-3.5 w-3.5 text-[#18E0C0]" /> Working Hours
             </div>
             <p className="text-sm font-medium">{settings.workingHoursLabel}</p>
           </div>
@@ -71,7 +71,7 @@ export function Footer({ settings }: { settings: PublicSiteSettings }) {
                 href={settings.socialLinks.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C8FF3E]"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#18E0C0]"
               >
                 <Github className="h-3.5 w-3.5" /> GitHub
               </a>
@@ -81,20 +81,20 @@ export function Footer({ settings }: { settings: PublicSiteSettings }) {
                 href={settings.socialLinks.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C8FF3E]"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#18E0C0]"
               >
                 <Linkedin className="h-3.5 w-3.5" /> LinkedIn
               </a>
             )}
-            <Link href="/privacy" className="transition-colors hover:text-[#C8FF3E]">
+            <Link href="/privacy" className="transition-colors hover:text-[#18E0C0]">
               Privacy
             </Link>
-            <Link href="/terms" className="transition-colors hover:text-[#C8FF3E]">
+            <Link href="/terms" className="transition-colors hover:text-[#18E0C0]">
               Terms
             </Link>
             <Link
               href="/admin/login"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C8FF3E]"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-[#18E0C0]"
             >
               <ShieldCheck className="h-3.5 w-3.5" /> Admin Workspace
             </Link>

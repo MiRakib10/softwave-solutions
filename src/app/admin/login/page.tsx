@@ -55,7 +55,7 @@ export default function AdminLoginPage() {
               priority
             />
           </div>
-          <p className="mt-5 font-mono text-[11px] tracking-[0.22em] text-[#C8FF3E] uppercase">
+          <p className="mt-5 font-mono text-[11px] tracking-[0.22em] text-[#18E0C0] uppercase">
             // Softwave OS
           </p>
           <h1 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-white">
@@ -84,7 +84,7 @@ export default function AdminLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@softwavesolution.com"
-              className="mt-1.5 w-full rounded-xl border border-subtle bg-black/30 px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#C8FF3E] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-subtle bg-black/30 px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#18E0C0] focus:outline-none"
             />
           </div>
 
@@ -99,7 +99,7 @@ export default function AdminLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="mt-1.5 w-full rounded-xl border border-subtle bg-black/30 px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#C8FF3E] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-subtle bg-black/30 px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#18E0C0] focus:outline-none"
             />
           </div>
 
@@ -115,7 +115,7 @@ export default function AdminLoginPage() {
         </form>
 
         <div className="mt-7 border-t border-subtle pt-5 text-xs text-muted">
-          <Link href="/" className="transition hover:text-[#C8FF3E]">
+          <Link href="/" className="transition hover:text-[#18E0C0]">
             ← Back to Live Site
           </Link>
         </div>

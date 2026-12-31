@@ -106,7 +106,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="font-mono text-[11px] tracking-[0.2em] text-[#C8FF3E] uppercase">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-[#18E0C0] uppercase">
             // Pipeline &amp; Bookings
           </span>
           <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Leads CRM</h1>
@@ -118,7 +118,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
               type="button"
               onClick={() => setView("table")}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-all ${
-                view === "table" ? "bg-[#C8FF3E] text-[#0A0A0C]" : "text-muted hover:text-white"
+                view === "table" ? "bg-[#18E0C0] text-[#0A0A0C]" : "text-muted hover:text-white"
               }`}
             >
               <TableIcon className="h-3.5 w-3.5" /> Table
@@ -127,7 +127,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
               type="button"
               onClick={() => setView("kanban")}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-all ${
-                view === "kanban" ? "bg-[#C8FF3E] text-[#0A0A0C]" : "text-muted hover:text-white"
+                view === "kanban" ? "bg-[#18E0C0] text-[#0A0A0C]" : "text-muted hover:text-white"
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" /> Kanban
@@ -136,9 +136,9 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
 
           <a
             href="/api/admin/leads/export"
-            className="surface-card inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-[#C8FF3E]/60"
+            className="surface-card inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-[#18E0C0]/60"
           >
-            <Download className="h-3.5 w-3.5 text-[#C8FF3E]" /> Export CSV
+            <Download className="h-3.5 w-3.5 text-[#18E0C0]" /> Export CSV
           </a>
 
           <button
@@ -161,7 +161,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
             placeholder="Prospect Name"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-xs text-white focus:border-[#C8FF3E] focus:outline-none"
+            className="rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-xs text-white focus:border-[#18E0C0] focus:outline-none"
           />
           <input
             required
@@ -169,14 +169,14 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
             placeholder="Email"
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
-            className="rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-xs text-white focus:border-[#C8FF3E] focus:outline-none"
+            className="rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-xs text-white focus:border-[#18E0C0] focus:outline-none"
           />
           <input
             required
             placeholder="Project Brief / Notes"
             value={newBrief}
             onChange={(e) => setNewBrief(e.target.value)}
-            className="rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-xs text-white focus:border-[#C8FF3E] focus:outline-none"
+            className="rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-xs text-white focus:border-[#18E0C0] focus:outline-none"
           />
           <button
             type="submit"
@@ -196,13 +196,13 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && fetchLeads()}
             placeholder="Search code, name, email, company..."
-            className="surface-card w-full rounded-xl py-2.5 pr-3.5 pl-9 text-xs text-white placeholder:text-neutral-500 focus:border-[#C8FF3E] focus:outline-none"
+            className="surface-card w-full rounded-xl py-2.5 pr-3.5 pl-9 text-xs text-white placeholder:text-neutral-500 focus:border-[#18E0C0] focus:outline-none"
           />
         </div>
         <select
           value={stageFilter}
           onChange={(e) => setStageFilter(e.target.value)}
-          className="surface-card rounded-xl px-3.5 py-2.5 font-mono text-xs text-white focus:border-[#C8FF3E] focus:outline-none"
+          className="surface-card rounded-xl px-3.5 py-2.5 font-mono text-xs text-white focus:border-[#18E0C0] focus:outline-none"
         >
           <option value="">All Stages</option>
           {STAGES.map((s) => (
@@ -214,7 +214,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
         <button
           type="button"
           onClick={fetchLeads}
-          className="surface-card rounded-xl px-4 py-2.5 text-xs font-semibold text-white hover:border-[#C8FF3E]/60"
+          className="surface-card rounded-xl px-4 py-2.5 text-xs font-semibold text-white hover:border-[#18E0C0]/60"
         >
           Filter
         </button>
@@ -247,7 +247,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                 ) : (
                   visibleLeads.map((l) => (
                     <tr key={l.id} className="transition-colors hover:bg-white/[0.02]">
-                      <td className="px-4 py-3.5 font-mono font-bold text-[#C8FF3E]">
+                      <td className="px-4 py-3.5 font-mono font-bold text-[#18E0C0]">
                         {l.referenceCode}
                         {l.needsReview && (
                           <span className="ml-1.5 rounded bg-amber-400/20 px-1.5 py-0.5 text-[9px] text-amber-300">
@@ -267,7 +267,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                         <select
                           value={l.stage}
                           onChange={(e) => handleStageChange(l.id, e.target.value as LeadStage)}
-                          className="rounded-lg border border-subtle bg-[#14141a] px-2.5 py-1 font-mono text-[11px] font-semibold text-white focus:border-[#C8FF3E] focus:outline-none"
+                          className="rounded-lg border border-subtle bg-[#14141a] px-2.5 py-1 font-mono text-[11px] font-semibold text-white focus:border-[#18E0C0] focus:outline-none"
                         >
                           {STAGES.map((st) => (
                             <option key={st} value={st}>
@@ -280,7 +280,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                       <td className="px-4 py-3.5 text-right">
                         <Link
                           href={`/admin/leads/${l.id}`}
-                          className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#C8FF3E] hover:underline"
+                          className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#18E0C0] hover:underline"
                         >
                           Open <ArrowUpRight className="h-3 w-3" />
                         </Link>
@@ -299,7 +299,7 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
             return (
               <div key={stage} className="surface-card rounded-2xl p-3">
                 <div className="mb-3 flex items-center justify-between font-mono text-[11px] font-bold">
-                  <span className="text-[#C8FF3E]">{stage}</span>
+                  <span className="text-[#18E0C0]">{stage}</span>
                   <span className="rounded-full bg-white/10 px-2 py-0.5 text-white">
                     {col.length}
                   </span>
@@ -309,9 +309,9 @@ export function LeadsWorkspace({ initialLeads = [] }: { initialLeads?: LeadRow[]
                     <Link
                       key={l.id}
                       href={`/admin/leads/${l.id}`}
-                      className="block rounded-xl border border-subtle bg-black/35 p-3 text-xs transition-all hover:border-[#C8FF3E]/60"
+                      className="block rounded-xl border border-subtle bg-black/35 p-3 text-xs transition-all hover:border-[#18E0C0]/60"
                     >
-                      <p className="font-mono text-[10px] text-[#C8FF3E]">{l.referenceCode}</p>
+                      <p className="font-mono text-[10px] text-[#18E0C0]">{l.referenceCode}</p>
                       <p className="mt-1 font-semibold text-white">{l.name}</p>
                       {l.budgetMinUsd != null && (
                         <p className="mt-1 font-mono text-[11px] text-emerald-400">

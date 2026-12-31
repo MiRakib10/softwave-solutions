@@ -51,13 +51,13 @@ export default async function AdminLeadDetailPage({
         <div>
           <Link
             href="/admin/leads"
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-muted hover:text-[#C8FF3E]"
+            className="inline-flex items-center gap-1.5 font-mono text-xs text-muted hover:text-[#18E0C0]"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Leads CRM
           </Link>
           <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
             {lead.name}{" "}
-            <span className="ml-1 font-mono text-lg text-[#C8FF3E]">{lead.reference_code}</span>
+            <span className="ml-1 font-mono text-lg text-[#18E0C0]">{lead.reference_code}</span>
           </h1>
         </div>
         {waHref && (
@@ -81,7 +81,7 @@ export default async function AdminLeadDetailPage({
             </div>
             <div className="rounded-xl border border-subtle bg-black/25 p-3.5">
               <p className="font-mono text-[10px] text-muted uppercase">Stage / Source</p>
-              <p className="mt-1 font-mono font-semibold text-[#C8FF3E]">
+              <p className="mt-1 font-mono font-semibold text-[#18E0C0]">
                 {lead.stage} • {lead.source}
               </p>
             </div>
@@ -112,7 +112,7 @@ export default async function AdminLeadDetailPage({
 
           <div className="border-t border-subtle pt-4">
             <p className="flex items-center gap-2 font-mono text-[10px] tracking-wider text-muted uppercase">
-              <Calendar className="h-3.5 w-3.5 text-[#C8FF3E]" /> Meetings ({meetings?.length ?? 0})
+              <Calendar className="h-3.5 w-3.5 text-[#18E0C0]" /> Meetings ({meetings?.length ?? 0})
             </p>
             {(meetings || []).length === 0 ? (
               <p className="mt-2 text-muted">No scheduled calendar meetings linked yet.</p>
@@ -124,7 +124,7 @@ export default async function AdminLeadDetailPage({
                     className="flex items-center justify-between rounded-xl border border-subtle bg-black/25 p-3.5"
                   >
                     <div>
-                      <p className="font-mono font-semibold text-[#C8FF3E]">{m.status}</p>
+                      <p className="font-mono font-semibold text-[#18E0C0]">{m.status}</p>
                       <p className="text-muted">{new Date(m.starts_at).toUTCString()}</p>
                     </div>
                     {m.meeting_url && (
@@ -132,7 +132,7 @@ export default async function AdminLeadDetailPage({
                         href={m.meeting_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-xs text-[#C8FF3E] hover:underline"
+                        className="inline-flex items-center gap-1 font-mono text-xs text-[#18E0C0] hover:underline"
                       >
                         Meet <ExternalLink className="h-3 w-3" />
                       </a>

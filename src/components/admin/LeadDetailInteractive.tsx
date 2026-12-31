@@ -97,7 +97,7 @@ export function LeadDetailInteractive({
       <div className="flex items-center justify-between gap-2 border-b border-subtle pb-3">
         <h2 className="font-display text-base font-bold">Stage &amp; Activity Timeline</h2>
         {statusToast && (
-          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#C8FF3E]">
+          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#18E0C0]">
             <CheckCircle2 className="h-3 w-3" /> {statusToast}
           </span>
         )}
@@ -118,8 +118,8 @@ export function LeadDetailInteractive({
                 onClick={() => handleStageChange(st)}
                 className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold transition-all ${
                   active
-                    ? "bg-[#C8FF3E] text-[#0A0A0C]"
-                    : "border border-subtle bg-black/25 text-muted hover:border-[#C8FF3E]/50 hover:text-white"
+                    ? "bg-[#18E0C0] text-[#0A0A0C]"
+                    : "border border-subtle bg-black/25 text-muted hover:border-[#18E0C0]/50 hover:text-white"
                 }`}
               >
                 {st}
@@ -132,14 +132,14 @@ export function LeadDetailInteractive({
       {/* Add Internal Note Form */}
       <form onSubmit={handleAddNote} className="mt-5 space-y-2 border-t border-subtle pt-4">
         <label className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-muted uppercase">
-          <Plus className="h-3 w-3 text-[#C8FF3E]" /> Add Internal Note
+          <Plus className="h-3 w-3 text-[#18E0C0]" /> Add Internal Note
         </label>
         <textarea
           rows={2}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Call summary, proposal link, next follow-up date..."
-          className="w-full resize-none rounded-xl border border-subtle bg-black/30 px-3 py-2 text-xs text-white placeholder:text-neutral-500 focus:border-[#C8FF3E] focus:outline-none"
+          className="w-full resize-none rounded-xl border border-subtle bg-black/30 px-3 py-2 text-xs text-white placeholder:text-neutral-500 focus:border-[#18E0C0] focus:outline-none"
         />
         <button
           type="submit"
@@ -161,8 +161,8 @@ export function LeadDetailInteractive({
           <li className="text-muted">No activities recorded yet.</li>
         ) : (
           activities.map((a) => (
-            <li key={a.id} className="border-l-2 border-[#C8FF3E] pl-3.5">
-              <p className="font-mono text-[11px] font-bold text-[#C8FF3E]">{a.type}</p>
+            <li key={a.id} className="border-l-2 border-[#18E0C0] pl-3.5">
+              <p className="font-mono text-[11px] font-bold text-[#18E0C0]">{a.type}</p>
               <p className="mt-1 text-slate-200">{a.body}</p>
               <p className="mt-1 font-mono text-[10px] text-muted">
                 {new Date(a.created_at).toLocaleString()}

@@ -167,8 +167,8 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
             <div>
               <div className="flex items-center font-display text-sm font-bold tracking-tight">
                 <span>SOFTWAVE</span>
-                <span className="mx-1 h-1.5 w-1.5 rounded-full bg-[#C8FF3E]" />
-                <span className="font-mono text-[11px] text-[#C8FF3E]">OS</span>
+                <span className="mx-1 h-1.5 w-1.5 rounded-full bg-[#18E0C0]" />
+                <span className="font-mono text-[11px] text-[#18E0C0]">OS</span>
               </div>
               <p className="font-mono text-[10px] text-muted">Studio Admin</p>
             </div>
@@ -199,18 +199,18 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
                   onClick={() => setDrawerOpen(false)}
                   className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                     active
-                      ? "border border-[#C8FF3E]/35 bg-[#C8FF3E]/12 text-white shadow-[0_0_24px_-12px_rgba(200,255,62,0.7)]"
+                      ? "border border-[#18E0C0]/35 bg-[#18E0C0]/12 text-white shadow-[0_0_24px_-12px_rgba(24, 224, 192,0.7)]"
                       : "border border-transparent text-muted hover:bg-white/[0.04] hover:text-[#F4F4F0]"
                   }`}
                 >
                   <span className="flex items-center gap-3">
-                    <Icon className={`h-4 w-4 ${active ? "text-[#C8FF3E]" : "text-muted"}`} />
+                    <Icon className={`h-4 w-4 ${active ? "text-[#18E0C0]" : "text-muted"}`} />
                     <span>{item.label}</span>
                   </span>
                   {item.badge > 0 && (
                     <span
                       className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
-                        active ? "bg-[#C8FF3E] text-[#0A0A0C]" : "bg-white/10 text-[#F4F4F0]"
+                        active ? "bg-[#18E0C0] text-[#0A0A0C]" : "bg-white/10 text-[#F4F4F0]"
                       }`}
                     >
                       {item.badge}
@@ -225,7 +225,7 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
 
       <div className="space-y-3 border-t border-subtle p-4">
         <div className="rounded-2xl border border-white/10 bg-black/30 p-3.5">
-          <div className="flex items-center gap-2 font-mono text-[10px] font-semibold text-[#C8FF3E]">
+          <div className="flex items-center gap-2 font-mono text-[10px] font-semibold text-[#18E0C0]">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>{admin.role} • SIN1 EDGE</span>
           </div>
@@ -238,7 +238,7 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
         <div className="flex items-center justify-between gap-2 px-1">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-[#C8FF3E]"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-[#18E0C0]"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Live Site
           </Link>
@@ -284,7 +284,7 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
               <Menu className="h-4 w-4" />
             </button>
             <div>
-              <p className="font-mono text-[10px] tracking-[0.2em] text-[#C8FF3E] uppercase">
+              <p className="font-mono text-[10px] tracking-[0.2em] text-[#18E0C0] uppercase">
                 // Softwave Solutions
               </p>
               <h2 className="font-display text-base font-bold sm:text-lg">{activeTitle}</h2>
@@ -299,9 +299,9 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
                 setCmdOpen(true);
                 setCmdQuery("");
               }}
-              className="surface-card hidden items-center gap-2 rounded-full px-3.5 py-2 text-xs text-muted transition-colors hover:border-[#C8FF3E]/50 hover:text-white md:inline-flex"
+              className="surface-card hidden items-center gap-2 rounded-full px-3.5 py-2 text-xs text-muted transition-colors hover:border-[#18E0C0]/50 hover:text-white md:inline-flex"
             >
-              <Search className="h-3.5 w-3.5 text-[#C8FF3E]" />
+              <Search className="h-3.5 w-3.5 text-[#18E0C0]" />
               <span>Quick Actions…</span>
               <kbd className="inline-flex items-center gap-0.5 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-white">
                 <Command className="h-2.5 w-2.5" />K
@@ -321,10 +321,10 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="surface-card hidden items-center gap-1.5 rounded-full px-3.5 py-2 font-mono text-xs font-medium text-muted transition-colors hover:border-[#C8FF3E]/50 hover:text-white sm:inline-flex"
+              className="surface-card hidden items-center gap-1.5 rounded-full px-3.5 py-2 font-mono text-xs font-medium text-muted transition-colors hover:border-[#18E0C0]/50 hover:text-white sm:inline-flex"
             >
               <span>Live Site</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#C8FF3E]" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#18E0C0]" />
             </Link>
           </div>
         </header>
@@ -334,8 +334,8 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
 
       {/* Copied Booking Toast */}
       {copiedBooking && (
-        <div className="fixed right-5 bottom-5 z-[130] flex items-center gap-2 rounded-2xl border border-[#C8FF3E]/50 bg-[#121417] px-4 py-3 text-xs font-medium text-white shadow-2xl">
-          <Check className="h-4 w-4 text-[#C8FF3E]" />
+        <div className="fixed right-5 bottom-5 z-[130] flex items-center gap-2 rounded-2xl border border-[#18E0C0]/50 bg-[#121417] px-4 py-3 text-xs font-medium text-white shadow-2xl">
+          <Check className="h-4 w-4 text-[#18E0C0]" />
           <span>Booking link copied to clipboard!</span>
         </div>
       )}
@@ -351,7 +351,7 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
             className="surface-card w-full max-w-lg overflow-hidden rounded-2xl shadow-2xl"
           >
             <div className="flex items-center gap-3 border-b border-subtle px-4 py-3">
-              <Search className="h-4 w-4 text-[#C8FF3E]" />
+              <Search className="h-4 w-4 text-[#18E0C0]" />
               <input
                 autoFocus
                 type="text"
@@ -382,10 +382,10 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
                         setCmdOpen(false);
                         act.run();
                       }}
-                      className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs transition-colors hover:bg-[#C8FF3E]/12"
+                      className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs transition-colors hover:bg-[#18E0C0]/12"
                     >
                       <span className="flex items-center gap-3 font-medium text-white">
-                        <Icon className="h-4 w-4 text-[#C8FF3E]" />
+                        <Icon className="h-4 w-4 text-[#18E0C0]" />
                         {act.label}
                       </span>
                       <span className="font-mono text-[10px] text-muted">{act.hint}</span>

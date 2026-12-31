@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`dark scroll-smooth ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen antialiased selection:bg-[#C8FF3E] selection:text-[#0A0A0C]">
+      <body className="min-h-screen antialiased selection:bg-[#18E0C0] selection:text-[#0A0A0C]">
         {children}
         <Analytics />
       </body>
