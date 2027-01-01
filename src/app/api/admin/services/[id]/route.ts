@@ -80,3 +80,31 @@ export async function PATCH(
     { status: 200, headers: { "Cache-Control": "no-store" } }
   );
 }
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const gate = await requireAdminApi(req, ["OWNER", "ADMIN", "EDITOR"]);
+  if ("error" in gate) return gate.error;
+
+  const { id } = await params;
+  if (!UUID_RE.test(id)) return apiError(400, "VALIDATION_ERROR", "Invalid service ID.");
+
+  const supabase = await createServerSupabase();
+  const { data: existing } = await supabase
+    .from("services")
+    .select("slug")
+    .eq("id", id)
+    .maybeSingle();
+
+  const { error } = await supabase.from("services").delete().eq("id", id);
+  if (error) return apiError(500, "INTERNAL_ERROR", error.message);
+
+  revalidateServices(existing?.slug);
+  revalidatePath("/");
+  revalidatePath("/services");
+  revalidatePath("/admin/services");
+
+  return NextResponse.json({ ok: true }, { status: 200, headers: { "Cache-Control": "no-store" } });
+}

@@ -13,13 +13,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const supabase = await createServerSupabase();
   const canSeeLeads = admin.role === "OWNER" || admin.role === "ADMIN";
 
-  const [newLeadsRes, workRes, jobsRes, teamRes] = await Promise.all([
+  const [newLeadsRes, workRes, jobsRes, teamRes, servicesRes] = await Promise.all([
     canSeeLeads
       ? supabase.from("leads").select("*", { count: "exact", head: true }).eq("stage", "NEW")
       : Promise.resolve({ count: 0 }),
     supabase.from("case_studies").select("*", { count: "exact", head: true }),
     supabase.from("job_postings").select("*", { count: "exact", head: true }).eq("status", "PUBLISHED"),
     supabase.from("team_members").select("*", { count: "exact", head: true }),
+    supabase.from("services").select("*", { count: "exact", head: true }).eq("is_published", true),
   ]);
 
   async function signOutAction() {
@@ -37,6 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         workCount: workRes.count || 0,
         jobsCount: jobsRes.count || 0,
         teamCount: teamRes.count || 0,
+        servicesCount: servicesRes.count || 0,
       }}
       signOutAction={signOutAction}
     >

@@ -38,6 +38,7 @@ interface AdminShellProps {
     workCount: number;
     jobsCount: number;
     teamCount: number;
+    servicesCount: number;
   };
   signOutAction: () => Promise<void>;
   children: React.ReactNode;
@@ -97,7 +98,13 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
       show: true,
       badge: badges.teamCount,
     },
-    { href: "/admin/services", label: "Services CMS", icon: Briefcase, show: true, badge: 0 },
+    {
+      href: "/admin/services",
+      label: "Services CMS",
+      icon: Briefcase,
+      show: true,
+      badge: badges.servicesCount,
+    },
     { href: "/admin/settings", label: "Site Settings", icon: Settings, show: canSeeLeads, badge: 0 },
   ].filter((item) => item.show);
 
@@ -122,6 +129,13 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
       hint: "/admin/team?new=1",
       icon: UserRound,
       run: () => router.push("/admin/team?new=1"),
+    },
+    {
+      id: "new-service",
+      label: "Add New Service",
+      hint: "/admin/services?new=1",
+      icon: Briefcase,
+      run: () => router.push("/admin/services?new=1"),
     },
     ...navItems.map((item) => ({
       id: `nav-${item.href}`,

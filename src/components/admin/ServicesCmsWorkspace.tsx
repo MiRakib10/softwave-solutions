@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -10,6 +11,7 @@ import {
   Loader2,
   Pencil,
   Plus,
+  Trash2,
   X,
 } from "lucide-react";
 
@@ -57,12 +59,22 @@ const EMPTY_SERVICE: ServiceFormState = {
 };
 
 export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServiceItem[] }) {
+  const searchParams = useSearchParams();
   const [items, setItems] = useState<AdminServiceItem[]>(initialItems);
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<ServiceFormState>(EMPTY_SERVICE);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (searchParams.get("new") === "1") {
+      setForm({ ...EMPTY_SERVICE, sortOrder: String(items.length + 1) });
+      setError(null);
+      setModalOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -147,16 +159,35 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
   };
 
   const togglePublish = async (s: AdminServiceItem) => {
+    const nextPub = !s.is_published;
+    setItems((prev) => prev.map((it) => (it.id === s.id ? { ...it, is_published: nextPub } : it)));
     const res = await fetch(`/api/admin/services/${s.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "same-origin",
-      body: JSON.stringify({ isPublished: !s.is_published }),
+      body: JSON.stringify({ isPublished: nextPub }),
     });
     const json = await res.json().catch(() => ({}));
     if (res.ok && json.data) {
       setItems((prev) => prev.map((it) => (it.id === s.id ? json.data : it)));
       showToast(json.data.is_published ? "Service published live." : "Service hidden as draft.");
+    } else {
+      setItems((prev) => prev.map((it) => (it.id === s.id ? s : it)));
+    }
+  };
+
+  const handleDelete = async (s: AdminServiceItem) => {
+    if (!window.confirm(`Delete service "${s.title}" permanently?`)) return;
+    const prev = items;
+    setItems((curr) => curr.filter((it) => it.id !== s.id));
+    const res = await fetch(`/api/admin/services/${s.id}`, {
+      method: "DELETE",
+      credentials: "same-origin",
+    });
+    if (res.ok) {
+      showToast("Service deleted.");
+    } else {
+      setItems(prev);
     }
   };
 
@@ -260,6 +291,14 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                     </>
                   )}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(s)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-400 hover:bg-rose-500/20"
+                  title="Delete service"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
               </div>
               <Link
                 href={`/services/${s.slug}`}
@@ -319,6 +358,20 @@ export function ServicesCmsWorkspace({ initialItems }: { initialItems: AdminServ
                   required
                   value={form.shortDesc}
                   onChange={(e) => setForm((p) => ({ ...p, shortDesc: e.target.value }))}
+                  placeholder="Concise summary shown on homepage cards..."
+                  className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block font-mono text-[11px] text-muted uppercase">
+                  Full Description (Service Detail Page)
+                </label>
+                <textarea
+                  rows={3}
+                  value={form.fullDesc}
+                  onChange={(e) => setForm((p) => ({ ...p, fullDesc: e.target.value }))}
+                  placeholder="Detailed scope, architecture approach, and outcomes..."
                   className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
                 />
               </div>

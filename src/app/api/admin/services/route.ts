@@ -70,8 +70,16 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return zodToApiError(parsed.error);
   const dto = parsed.data;
 
-  const finalSlug = dto.slug || slugify(dto.title) || `service-${Date.now()}`;
+  const baseSlug = dto.slug || slugify(dto.title) || `service-${Date.now()}`;
   const supabase = await createServerSupabase();
+
+  const { data: existing } = await supabase
+    .from("services")
+    .select("id")
+    .eq("slug", baseSlug)
+    .maybeSingle();
+
+  const finalSlug = existing ? `${baseSlug}-${Date.now().toString(36).slice(-4)}` : baseSlug;
 
   const { data: created, error } = await supabase
     .from("services")
