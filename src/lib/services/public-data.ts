@@ -110,17 +110,18 @@ export interface PublicTeamMember {
 }
 
 export const DEFAULT_ABOUT_CONTENT: PublicAboutContent = {
-  badge: "About Softwave Solutions • Dhaka & Global",
-  headline: "Engineers, AI builders & product thinkers obsessed with scale.",
+  badge: "About Softwave Solutions • Global Software & AI Studio",
+  headline: "Engineering world-class software & AI systems for ambitious teams worldwide.",
   intro:
-    "Softwave Solutions is a full-cycle software engineering and applied AI studio partnering with ambitious founders and enterprises worldwide to design, build, and grow digital products that last.",
-  missionTitle: "Turn bold ideas into resilient, scalable software & AI systems.",
+    "Softwave Solutions is an international software engineering and applied AI studio partnering with high-growth startups and global enterprises across North America, Europe, the Middle East, and Asia-Pacific to architect, ship, and scale mission-critical digital products.",
+  missionTitle:
+    "Empower global organizations with resilient software, applied AI, and measurable digital growth.",
   missionBody:
-    "We exist to help startups and growing enterprises ship production-grade SaaS platforms, mobile applications, autonomous Agentic AI workflows, and high-impact digital marketing funnels—combining senior engineering rigor with transparent agile execution so every sprint drives measurable growth.",
+    "Our mission is to transform complex business challenges into reliable, scalable digital products. From multi-tenant SaaS platforms, native mobile applications, and cloud-native APIs to Machine Learning, Deep Learning, autonomous Agentic AI workflows, and performance digital marketing—we embed senior engineering excellence and transparent agile delivery into every engagement so our clients move faster and lead their markets worldwide.",
   visionTitle:
-    "Be the most trusted global software & applied AI studio built from Bangladesh.",
+    "Set the global benchmark for borderless software engineering and trusted applied AI.",
   visionBody:
-    "We envision a world where teams anywhere on earth can partner seamlessly with world-class engineers in Dhaka to build intelligent, dependable products—setting a new benchmark for engineering quality, explainable AI adoption, and long-term client trust.",
+    "Our vision is to become the premier international technology partner for forward-thinking companies around the world—recognized for architectural precision, human-centered design, responsible AI innovation, and enduring engineering partnerships that power the next generation of digital businesses across every continent.",
   values: [
     {
       id: "val-1",
