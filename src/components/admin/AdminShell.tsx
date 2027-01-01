@@ -13,6 +13,7 @@ import {
   Copy,
   Download,
   FolderKanban,
+  GraduationCap,
   ImagePlus,
   LayoutDashboard,
   LogOut,
@@ -34,6 +35,7 @@ interface AdminShellProps {
   badges: {
     newLeads: number;
     workCount: number;
+    jobsCount: number;
   };
   signOutAction: () => Promise<void>;
   children: React.ReactNode;
@@ -79,6 +81,13 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
       show: true,
       badge: badges.workCount,
     },
+    {
+      href: "/admin/careers",
+      label: "Careers & Jobs",
+      icon: GraduationCap,
+      show: true,
+      badge: badges.jobsCount,
+    },
     { href: "/admin/services", label: "Services CMS", icon: Briefcase, show: true, badge: 0 },
     { href: "/admin/settings", label: "Site Settings", icon: Settings, show: canSeeLeads, badge: 0 },
   ].filter((item) => item.show);
@@ -90,6 +99,13 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
       hint: "/admin/work?new=1",
       icon: ImagePlus,
       run: () => router.push("/admin/work?new=1"),
+    },
+    {
+      id: "new-job",
+      label: "Post New Job Opening",
+      hint: "/admin/careers?new=1",
+      icon: GraduationCap,
+      run: () => router.push("/admin/careers?new=1"),
     },
     ...navItems.map((item) => ({
       id: `nav-${item.href}`,

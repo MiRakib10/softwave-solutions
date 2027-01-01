@@ -59,6 +59,26 @@ export interface PublicCaseStudy {
   publishedAt?: string;
 }
 
+export type JobEmploymentType = "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP";
+
+export interface PublicJobPosting {
+  id: string;
+  slug: string;
+  title: string;
+  department: string;
+  location: string;
+  employmentType: JobEmploymentType;
+  experienceLevel: string;
+  salaryRange?: string;
+  summary: string;
+  description: string;
+  requirements: string[];
+  benefits: string[];
+  applyEmail?: string;
+  applyUrl?: string;
+  publishedAt?: string;
+}
+
 const DEFAULT_SETTINGS: PublicSiteSettings = {
   companyName: "Softwave Solutions",
   availabilityBadge: "Accepting Q1 2027 Projects",
@@ -187,4 +207,42 @@ export const getPublishedCaseStudies = unstable_cache(
   },
   ["published-case-studies-supabase"],
   { tags: ["case-studies"], revalidate: 300 }
+);
+
+export const getPublishedJobs = unstable_cache(
+  async (): Promise<PublicJobPosting[]> => {
+    const supabase = createPublicSupabase();
+    if (!supabase) return [];
+    try {
+      const { data } = await supabase
+        .from("job_postings")
+        .select("*")
+        .eq("status", "PUBLISHED")
+        .order("published_at", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false });
+
+      if (!data) return [];
+      return data.map((d) => ({
+        id: d.id,
+        slug: d.slug,
+        title: d.title,
+        department: d.department || "Engineering",
+        location: d.location || "Dhaka / Remote",
+        employmentType: (d.employment_type || "FULL_TIME") as JobEmploymentType,
+        experienceLevel: d.experience_level || "Mid-Senior",
+        salaryRange: d.salary_range ?? undefined,
+        summary: d.summary,
+        description: d.description ?? "",
+        requirements: d.requirements ?? [],
+        benefits: d.benefits ?? [],
+        applyEmail: d.apply_email ?? undefined,
+        applyUrl: d.apply_url ?? undefined,
+        publishedAt: d.published_at ?? d.created_at ?? undefined,
+      }));
+    } catch {
+      return [];
+    }
+  },
+  ["published-jobs-supabase"],
+  { tags: ["careers"], revalidate: 300 }
 );

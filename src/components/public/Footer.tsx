@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Clock, Github, Linkedin, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Briefcase, Clock, Github, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import type { PublicSiteSettings } from "@/lib/services/public-data";
 
 export function Footer({ settings }: { settings: PublicSiteSettings }) {
@@ -86,17 +86,19 @@ export function Footer({ settings }: { settings: PublicSiteSettings }) {
                 <Linkedin className="h-3.5 w-3.5" /> LinkedIn
               </a>
             )}
+            <Link
+              href="/careers"
+              className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)] transition-colors hover:text-[#18E0C0]"
+            >
+              <Briefcase className="h-3.5 w-3.5 text-[#18E0C0]" />
+              <span>Careers</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#18E0C0]" />
+            </Link>
             <Link href="/privacy" className="transition-colors hover:text-[#18E0C0]">
               Privacy
             </Link>
             <Link href="/terms" className="transition-colors hover:text-[#18E0C0]">
               Terms
-            </Link>
-            <Link
-              href="/admin/login"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-[#18E0C0]"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" /> Admin Workspace
             </Link>
           </div>
         </div>

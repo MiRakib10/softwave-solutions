@@ -23,3 +23,9 @@ export function revalidateCaseStudies(slug?: string, oldSlug?: string): void {
   revalidatePath("/work");
   revalidatePath("/sitemap.xml");
 }
+
+export function revalidateCareers(): void {
+  revalidateTag("careers");
+  revalidatePath("/careers");
+  revalidatePath("/sitemap.xml");
+}
