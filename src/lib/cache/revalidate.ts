@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 export function revalidateSiteSettings(): void {
   revalidateTag("site-settings");
   revalidatePath("/");
+  revalidatePath("/about");
   revalidatePath("/book");
 }
 

@@ -2,6 +2,23 @@ import { unstable_cache } from "next/cache";
 import { createPublicSupabase } from "@/lib/supabase/server";
 import type { CaseCategory } from "@/lib/db/constants";
 
+export interface AboutValueItem {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export interface PublicAboutContent {
+  badge: string;
+  headline: string;
+  intro: string;
+  missionTitle: string;
+  missionBody: string;
+  visionTitle: string;
+  visionBody: string;
+  values: AboutValueItem[];
+}
+
 export interface PublicSiteSettings {
   companyName: string;
   availabilityBadge: string;
@@ -21,6 +38,7 @@ export interface PublicSiteSettings {
     linkedin?: string;
     x?: string;
   };
+  aboutContent: PublicAboutContent;
 }
 
 export interface PublicService {
@@ -91,6 +109,58 @@ export interface PublicTeamMember {
   sortOrder: number;
 }
 
+export const DEFAULT_ABOUT_CONTENT: PublicAboutContent = {
+  badge: "About Softwave Solutions • Dhaka & Global",
+  headline: "Engineers, AI builders & product thinkers obsessed with scale.",
+  intro:
+    "Softwave Solutions is a full-cycle software engineering and applied AI studio partnering with ambitious founders and enterprises worldwide to design, build, and grow digital products that last.",
+  missionTitle: "Turn bold ideas into resilient, scalable software & AI systems.",
+  missionBody:
+    "We exist to help startups and growing enterprises ship production-grade SaaS platforms, mobile applications, autonomous Agentic AI workflows, and high-impact digital marketing funnels—combining senior engineering rigor with transparent agile execution so every sprint drives measurable growth.",
+  visionTitle:
+    "Be the most trusted global software & applied AI studio built from Bangladesh.",
+  visionBody:
+    "We envision a world where teams anywhere on earth can partner seamlessly with world-class engineers in Dhaka to build intelligent, dependable products—setting a new benchmark for engineering quality, explainable AI adoption, and long-term client trust.",
+  values: [
+    {
+      id: "val-1",
+      title: "Engineering Rigor",
+      description:
+        "We treat architecture, type safety, security, and observability as non-negotiable foundations—never afterthoughts.",
+    },
+    {
+      id: "val-2",
+      title: "AI-First Pragmatism",
+      description:
+        "We deploy Machine Learning, Deep Learning, and Agentic AI where they create real speed, accuracy, and ROI—not hype.",
+    },
+    {
+      id: "val-3",
+      title: "Radical Transparency",
+      description:
+        "Clear weekly sprints, honest estimates, direct access to the engineers building your product, and zero hidden surprises.",
+    },
+    {
+      id: "val-4",
+      title: "Velocity With Craft",
+      description:
+        "We ship investor-ready MVPs and production features rapidly without sacrificing visual polish or long-term maintainability.",
+    },
+    {
+      id: "val-5",
+      title: "Ownership Mindset",
+      description:
+        "We think like co-founders—challenging assumptions, spotting bottlenecks early, and optimizing for measurable business outcomes.",
+    },
+    {
+      id: "val-6",
+      title: "Continuous Evolution",
+      description:
+        "Technology shifts fast. Our studio constantly benchmarks modern frameworks, cloud patterns, and AI tooling to keep clients ahead.",
+    },
+  ],
+};
+
 const DEFAULT_SETTINGS: PublicSiteSettings = {
   companyName: "Softwave Solutions",
   availabilityBadge: "Accepting Q1 2027 Projects",
@@ -102,7 +172,7 @@ const DEFAULT_SETTINGS: PublicSiteSettings = {
   whatsappNumber: "8801700000000",
   whatsappTemplate: "Hello Softwave Solutions! I would like to discuss a project.",
   showWhatsappWidget: true,
-  showLiveChatWidget: true,
+  showLiveChatWidget: false,
   chatOfflineMessage:
     "We are offline right now. Leave a message and our engineers will email you back.",
   socialLinks: {
@@ -110,6 +180,7 @@ const DEFAULT_SETTINGS: PublicSiteSettings = {
     instagram: "https://instagram.com/softwavesolutions",
     linkedin: "https://linkedin.com/company/softwavesolutions",
   },
+  aboutContent: DEFAULT_ABOUT_CONTENT,
 };
 
 export const getPublicSiteSettings = unstable_cache(
@@ -137,6 +208,16 @@ export const getPublicSiteSettings = unstable_cache(
         showLiveChatWidget: Boolean(data.show_live_chat_widget),
         chatOfflineMessage: data.chat_offline_message ?? DEFAULT_SETTINGS.chatOfflineMessage,
         socialLinks: (data.social_links as PublicSiteSettings["socialLinks"]) ?? DEFAULT_SETTINGS.socialLinks,
+        aboutContent:
+          data.about_content && typeof data.about_content === "object"
+            ? {
+                ...DEFAULT_ABOUT_CONTENT,
+                ...(data.about_content as Partial<PublicAboutContent>),
+                values: Array.isArray((data.about_content as Partial<PublicAboutContent>).values)
+                  ? ((data.about_content as Partial<PublicAboutContent>).values as AboutValueItem[])
+                  : DEFAULT_ABOUT_CONTENT.values,
+              }
+            : DEFAULT_ABOUT_CONTENT,
       };
     } catch {
       return DEFAULT_SETTINGS;

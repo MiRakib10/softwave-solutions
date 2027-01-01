@@ -92,7 +92,7 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
     },
     {
       href: "/admin/team",
-      label: "Team Members",
+      label: "About & Team",
       icon: UserRound,
       show: true,
       badge: badges.teamCount,
