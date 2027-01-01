@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowRight,
   Briefcase,
@@ -8,11 +8,13 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  FileText,
   Loader2,
   Mail,
   MapPin,
   Send,
   Sparkles,
+  Upload,
   X,
 } from "lucide-react";
 import type { JobEmploymentType, PublicJobPosting } from "@/lib/services/public-data";
@@ -39,11 +41,13 @@ export function CareersInteractive({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
-  const [resumeUrl, setResumeUrl] = useState("");
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [dragActive, setDragActive] = useState(false);
   const [coverNote, setCoverNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [appliedSuccess, setAppliedSuccess] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const departments = Array.from(new Set(jobs.map((j) => j.department)));
   const filtered = activeDept === "ALL" ? jobs : jobs.filter((j) => j.department === activeDept);
@@ -53,6 +57,21 @@ export function CareersInteractive({
     setApplyingJob(job);
     setErrorMsg(null);
     setAppliedSuccess(null);
+  };
+
+  const handleCvPick = (file: File | null) => {
+    if (!file) return;
+    setErrorMsg(null);
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    if (!["pdf", "doc", "docx"].includes(ext)) {
+      setErrorMsg("Please upload a PDF, DOC, or DOCX file.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg("CV file size must be 5 MB or smaller.");
+      return;
+    }
+    setCvFile(file);
   };
 
   const handleApplySubmit = async (e: React.FormEvent) => {
@@ -65,25 +84,30 @@ export function CareersInteractive({
       return;
     }
 
+    if (!cvFile) {
+      setErrorMsg("Please upload your CV / Resume (PDF, DOC, or DOCX).");
+      return;
+    }
+
     setSubmitting(true);
     try {
+      const fd = new FormData();
+      fd.append("jobId", applyingJob.id);
+      fd.append("name", name.trim());
+      fd.append("email", email.trim());
+      if (phone.trim()) fd.append("phone", phone.trim());
+      if (portfolioUrl.trim()) fd.append("portfolioUrl", portfolioUrl.trim());
+      fd.append("coverNote", coverNote.trim());
+      fd.append("cv", cvFile);
+
       const res = await fetch("/api/careers/apply", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          jobId: applyingJob.id,
-          name: name.trim(),
-          email: email.trim(),
-          ...(phone.trim() ? { phone: phone.trim() } : {}),
-          ...(portfolioUrl.trim() ? { portfolioUrl: portfolioUrl.trim() } : {}),
-          ...(resumeUrl.trim() ? { resumeUrl: resumeUrl.trim() } : {}),
-          coverNote: coverNote.trim(),
-        }),
+        body: fd,
       });
 
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        setErrorMsg(data?.error?.message || "Could not submit application. Please check your links.");
+        setErrorMsg(data?.error?.message || "Could not submit application. Please check your file and fields.");
         return;
       }
 
@@ -92,7 +116,8 @@ export function CareersInteractive({
       setEmail("");
       setPhone("");
       setPortfolioUrl("");
-      setResumeUrl("");
+      setCvFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
       setCoverNote("");
     } catch {
       setErrorMsg("Network error while submitting. Please try again.");
@@ -455,29 +480,103 @@ export function CareersInteractive({
                     </div>
                     <div>
                       <label className="mb-1 block font-mono text-[11px] text-muted uppercase">
-                        Resume / CV Link (Drive / PDF)
+                        Portfolio / LinkedIn / GitHub (Optional)
                       </label>
                       <input
                         type="url"
-                        value={resumeUrl}
-                        onChange={(e) => setResumeUrl(e.target.value)}
-                        placeholder="https://drive.google.com/..."
+                        value={portfolioUrl}
+                        onChange={(e) => setPortfolioUrl(e.target.value)}
+                        placeholder="https://linkedin.com/in/..."
                         className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-3.5 py-2.5 text-sm focus:border-[#18E0C0] focus:outline-none"
                       />
                     </div>
                   </div>
 
+                  {/* Direct CV / Resume File Upload Dropzone */}
                   <div>
-                    <label className="mb-1 block font-mono text-[11px] text-muted uppercase">
-                      GitHub / LinkedIn / Portfolio URL
+                    <label className="mb-1.5 block font-mono text-[11px] text-muted uppercase">
+                      Upload CV / Resume * (PDF, DOC, DOCX • Max 5 MB)
                     </label>
                     <input
-                      type="url"
-                      value={portfolioUrl}
-                      onChange={(e) => setPortfolioUrl(e.target.value)}
-                      placeholder="https://github.com/..."
-                      className="w-full rounded-xl border border-subtle bg-[var(--input-bg)] px-3.5 py-2.5 text-sm focus:border-[#18E0C0] focus:outline-none"
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      onChange={(e) => handleCvPick(e.target.files?.[0] || null)}
+                      className="hidden"
                     />
+
+                    {cvFile ? (
+                      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#18E0C0]/50 bg-[#18E0C0]/10 px-4 py-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#18E0C0]/20 text-[#18E0C0]">
+                            <FileText className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold">{cvFile.name}</p>
+                            <p className="font-mono text-[11px] text-muted">
+                              {(cvFile.size / 1024).toFixed(0)} KB • Ready to upload
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="surface-card rounded-full px-3 py-1 font-mono text-[10px] font-semibold hover:border-[#18E0C0]"
+                          >
+                            Change
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCvFile(null);
+                              if (fileInputRef.current) fileInputRef.current.value = "";
+                            }}
+                            aria-label="Remove CV file"
+                            className="rounded-full p-1.5 text-muted hover:bg-rose-500/15 hover:text-rose-400"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => fileInputRef.current?.click()}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            fileInputRef.current?.click();
+                          }
+                        }}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setDragActive(true);
+                        }}
+                        onDragLeave={() => setDragActive(false)}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setDragActive(false);
+                          handleCvPick(e.dataTransfer.files?.[0] || null);
+                        }}
+                        className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-all ${
+                          dragActive
+                            ? "border-[#18E0C0] bg-[#18E0C0]/12"
+                            : "border-subtle bg-[var(--input-bg)] hover:border-[#18E0C0]/60"
+                        }`}
+                      >
+                        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#18E0C0]/15 text-[#18E0C0]">
+                          <Upload className="h-4 w-4" />
+                        </div>
+                        <p className="text-sm font-semibold">
+                          Click to upload your CV or drag &amp; drop
+                        </p>
+                        <p className="mt-1 font-mono text-[11px] text-muted">
+                          PDF, DOC, or DOCX up to 5 MB
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   <div>

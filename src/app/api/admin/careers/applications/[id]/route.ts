@@ -48,10 +48,21 @@ export async function DELETE(
 
   const { id } = await context.params;
   const supabase = await createServerSupabase();
+
+  const { data: existing } = await supabase
+    .from("job_applications")
+    .select("resume_object_key")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await supabase.from("job_applications").delete().eq("id", id);
 
   if (error) {
     return apiError(500, "INTERNAL_ERROR", "Failed to delete application.");
+  }
+
+  if (existing?.resume_object_key) {
+    await supabase.storage.from("career-resumes").remove([existing.resume_object_key]);
   }
 
   return NextResponse.json({ ok: true }, { status: 200 });

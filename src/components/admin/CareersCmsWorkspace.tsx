@@ -6,6 +6,7 @@ import {
   Briefcase,
   Check,
   Copy,
+  Download,
   ExternalLink,
   FileText,
   Loader2,
@@ -49,6 +50,8 @@ export interface AdminJobApplication {
   phone?: string;
   portfolioUrl?: string;
   resumeUrl?: string;
+  resumeObjectKey?: string;
+  resumeFileName?: string;
   coverNote: string;
   status: "NEW" | "REVIEWING" | "SHORTLISTED" | "HIRED" | "REJECTED";
   createdAt: string;
@@ -241,6 +244,14 @@ export function CareersCmsWorkspace({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
+    if (!res.ok) setApplications(prevApps);
+  };
+
+  const handleDeleteApp = async (app: AdminJobApplication) => {
+    if (!window.confirm(`Delete application from "${app.name}" (and uploaded CV)?`)) return;
+    const prevApps = applications;
+    setApplications((curr) => curr.filter((a) => a.id !== app.id));
+    const res = await fetch(`/api/admin/careers/applications/${app.id}`, { method: "DELETE" });
     if (!res.ok) setApplications(prevApps);
   };
 
@@ -477,6 +488,14 @@ export function CareersCmsWorkspace({
                           </option>
                         ))}
                       </select>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteApp(app)}
+                        title="Delete application"
+                        className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-1.5 text-rose-400 hover:bg-rose-500/20"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
 
@@ -510,6 +529,27 @@ export function CareersCmsWorkspace({
                       >
                         <Mail className="h-3 w-3" /> Email
                       </a>
+                      {app.resumeObjectKey && (
+                        <>
+                          <a
+                            href={`/api/admin/careers/applications/${app.id}/resume`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={app.resumeFileName || "View CV"}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#18E0C0]/40 bg-[#18E0C0]/15 px-3 py-1 font-mono text-[10px] font-semibold text-[#18E0C0] hover:bg-[#18E0C0]/25"
+                          >
+                            <FileText className="h-3 w-3" /> View CV
+                          </a>
+                          <a
+                            href={`/api/admin/careers/applications/${app.id}/resume?download=1`}
+                            title={`Download ${app.resumeFileName || "CV"}`}
+                            className="inline-flex items-center gap-1 rounded-full border border-subtle bg-black/30 px-3 py-1 font-mono text-[10px] text-white hover:border-[#18E0C0]/60"
+                          >
+                            <Download className="h-3 w-3 text-[#18E0C0]" />
+                            {app.resumeFileName || "Download CV"}
+                          </a>
+                        </>
+                      )}
                       {app.resumeUrl && (
                         <a
                           href={app.resumeUrl}
@@ -517,7 +557,7 @@ export function CareersCmsWorkspace({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 rounded-full border border-subtle bg-black/30 px-3 py-1 font-mono text-[10px] text-white hover:border-[#18E0C0]/60"
                         >
-                          <FileText className="h-3 w-3 text-[#18E0C0]" /> Resume / CV
+                          <FileText className="h-3 w-3 text-[#18E0C0]" /> CV Link
                         </a>
                       )}
                       {app.portfolioUrl && (

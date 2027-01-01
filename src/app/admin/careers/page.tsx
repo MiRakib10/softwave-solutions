@@ -62,6 +62,8 @@ export default async function AdminCareersPage() {
       phone: row.phone ? String(row.phone) : undefined,
       portfolioUrl: row.portfolio_url ? String(row.portfolio_url) : undefined,
       resumeUrl: row.resume_url ? String(row.resume_url) : undefined,
+      resumeObjectKey: row.resume_object_key ? String(row.resume_object_key) : undefined,
+      resumeFileName: row.resume_file_name ? String(row.resume_file_name) : undefined,
       coverNote: String(row.cover_note || ""),
       status: String(row.status) as AdminJobApplication["status"],
       createdAt: String(row.created_at),

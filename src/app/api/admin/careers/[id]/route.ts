@@ -87,10 +87,24 @@ export async function DELETE(
 
   const { id } = await context.params;
   const supabase = await createServerSupabase();
+
+  // Collect uploaded CV keys before cascade-deleting applications
+  const { data: apps } = await supabase
+    .from("job_applications")
+    .select("resume_object_key")
+    .eq("job_id", id);
+
   const { error } = await supabase.from("job_postings").delete().eq("id", id);
 
   if (error) {
     return apiError(500, "INTERNAL_ERROR", error.message || "Could not delete job posting.");
+  }
+
+  const keys = (apps || [])
+    .map((a) => a.resume_object_key)
+    .filter((k): k is string => typeof k === "string" && k.length > 0);
+  if (keys.length > 0) {
+    await supabase.storage.from("career-resumes").remove(keys);
   }
 
   revalidateCareers();
