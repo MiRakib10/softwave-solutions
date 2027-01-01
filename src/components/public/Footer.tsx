@@ -1,8 +1,16 @@
 import Link from "next/link";
-import { ArrowUpRight, Briefcase, Clock, Github, Linkedin, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Briefcase, Clock, Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import type { PublicSiteSettings } from "@/lib/services/public-data";
 
 export function Footer({ settings }: { settings: PublicSiteSettings }) {
+  const waDigits = (settings.whatsappNumber || settings.phone || "").replace(/\D/g, "");
+  const waHref = waDigits
+    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
+        settings.whatsappTemplate ||
+          "Hello Softwave Solutions! I would like to book a free consultation."
+      )}`
+    : null;
+
   return (
     <footer id="contact" className="pt-20 pb-12 sm:pt-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -66,14 +74,42 @@ export function Footer({ settings }: { settings: PublicSiteSettings }) {
             All rights reserved.
           </div>
           <div className="flex flex-wrap items-center gap-5">
-            {settings.socialLinks.github && (
+            {settings.socialLinks.facebook && (
               <a
-                href={settings.socialLinks.github}
+                href={settings.socialLinks.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-[#18E0C0]"
               >
-                <Github className="h-3.5 w-3.5" /> GitHub
+                <Facebook className="h-3.5 w-3.5" /> Facebook
+              </a>
+            )}
+            {settings.socialLinks.instagram && (
+              <a
+                href={settings.socialLinks.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#18E0C0]"
+              >
+                <Instagram className="h-3.5 w-3.5" /> Instagram
+              </a>
+            )}
+            {waHref && (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#25D366]"
+              >
+                <svg
+                  viewBox="0 0 32 32"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 text-[#25D366]"
+                >
+                  <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.29.598 4.527 1.734 6.5L3 29l6.678-1.75A12.95 12.95 0 0 0 16.002 29C23.17 29 29 23.168 29 16S23.17 3 16.002 3Zm0 23.62c-1.954 0-3.87-.525-5.542-1.518l-.397-.236-3.963 1.038 1.058-3.864-.258-.41A10.56 10.56 0 0 1 5.38 16c0-5.856 4.765-10.62 10.622-10.62 2.838 0 5.505 1.105 7.51 3.112a10.553 10.553 0 0 1 3.11 7.508c0 5.857-4.764 10.62-10.62 10.62Zm5.825-7.953c-.32-.16-1.89-.932-2.182-1.04-.293-.106-.506-.16-.72.16-.213.32-.825 1.04-1.012 1.253-.186.213-.373.24-.692.08-.32-.16-1.349-.497-2.57-1.585-.95-.847-1.592-1.893-1.778-2.213-.187-.32-.02-.493.14-.652.143-.143.32-.373.479-.56.16-.186.213-.32.32-.533.106-.213.053-.4-.027-.56-.08-.16-.72-1.733-.986-2.373-.26-.623-.523-.538-.72-.548l-.613-.01c-.213 0-.56.08-.852.4-.293.32-1.119 1.093-1.119 2.666 0 1.573 1.146 3.093 1.306 3.306.16.213 2.254 3.443 5.462 4.828.763.33 1.358.526 1.823.674.766.243 1.463.21 2.014.127.614-.092 1.89-.773 2.157-1.52.266-.746.266-1.386.186-1.52-.08-.133-.293-.213-.612-.373Z" />
+                </svg>
+                WhatsApp
               </a>
             )}
             {settings.socialLinks.linkedin && (

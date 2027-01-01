@@ -15,6 +15,11 @@ export interface SiteSettingsRow {
   show_live_chat_widget: boolean;
   chat_offline_message: string;
   bdt_per_usd_rate: number;
+  social_links: {
+    facebook?: string;
+    instagram?: string;
+    linkedin?: string;
+  };
 }
 
 export interface AdminUserRow {
@@ -41,6 +46,9 @@ export function SettingsWorkspace({
   const [phone, setPhone] = useState(initialSettings.phone);
   const [whatsappNumber, setWhatsappNumber] = useState(initialSettings.whatsapp_number);
   const [bdtRate, setBdtRate] = useState(String(initialSettings.bdt_per_usd_rate));
+  const [facebookUrl, setFacebookUrl] = useState(initialSettings.social_links?.facebook || "");
+  const [instagramUrl, setInstagramUrl] = useState(initialSettings.social_links?.instagram || "");
+  const [linkedinUrl, setLinkedinUrl] = useState(initialSettings.social_links?.linkedin || "");
   const [showWhatsapp, setShowWhatsapp] = useState(Boolean(initialSettings.show_whatsapp_widget));
   const [showLiveChat, setShowLiveChat] = useState(Boolean(initialSettings.show_live_chat_widget));
   const [saving, setSaving] = useState(false);
@@ -67,6 +75,11 @@ export function SettingsWorkspace({
           bdtPerUsdRate: Number(bdtRate) || 120,
           showWhatsappWidget: showWhatsapp,
           showLiveChatWidget: showLiveChat,
+          socialLinks: {
+            facebook: facebookUrl.trim(),
+            instagram: instagramUrl.trim(),
+            linkedin: linkedinUrl.trim(),
+          },
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -194,6 +207,45 @@ export function SettingsWorkspace({
                 type="number"
                 value={bdtRate}
                 onChange={(e) => setBdtRate(e.target.value)}
+                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 border-t border-subtle pt-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block font-mono text-[11px] text-muted uppercase">
+                Facebook URL
+              </label>
+              <input
+                type="url"
+                value={facebookUrl}
+                onChange={(e) => setFacebookUrl(e.target.value)}
+                placeholder="https://facebook.com/..."
+                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-mono text-[11px] text-muted uppercase">
+                Instagram URL
+              </label>
+              <input
+                type="url"
+                value={instagramUrl}
+                onChange={(e) => setInstagramUrl(e.target.value)}
+                placeholder="https://instagram.com/..."
+                className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-mono text-[11px] text-muted uppercase">
+                LinkedIn URL
+              </label>
+              <input
+                type="url"
+                value={linkedinUrl}
+                onChange={(e) => setLinkedinUrl(e.target.value)}
+                placeholder="https://linkedin.com/company/..."
                 className="w-full rounded-xl border border-subtle bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-[#18E0C0] focus:outline-none"
               />
             </div>

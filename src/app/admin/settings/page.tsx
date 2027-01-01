@@ -20,6 +20,7 @@ export default async function AdminSettingsPage() {
       : Promise.resolve({ data: [] }),
   ]);
 
+  const social = (settings?.social_links as Record<string, string> | null) || {};
   const fallbackSettings: SiteSettingsRow = {
     company_name: settings?.company_name || "Softwave Solutions",
     availability_badge: settings?.availability_badge || "Accepting Q1 2027 Projects",
@@ -29,9 +30,14 @@ export default async function AdminSettingsPage() {
     whatsapp_number: settings?.whatsapp_number || "+8801700000000",
     whatsapp_template: settings?.whatsapp_template || "Hello Softwave Solutions!",
     show_whatsapp_widget: settings?.show_whatsapp_widget ?? true,
-    show_live_chat_widget: settings?.show_live_chat_widget ?? true,
+    show_live_chat_widget: settings?.show_live_chat_widget ?? false,
     chat_offline_message: settings?.chat_offline_message || "Leave a message and we'll reply shortly.",
     bdt_per_usd_rate: Number(settings?.bdt_per_usd_rate ?? 120),
+    social_links: {
+      facebook: social.facebook || "",
+      instagram: social.instagram || "",
+      linkedin: social.linkedin || "",
+    },
   };
 
   return (

@@ -19,6 +19,13 @@ const patchSiteSchema = z
     showLiveChatWidget: z.boolean().optional(),
     chatOfflineMessage: z.string().trim().max(300).optional(),
     bdtPerUsdRate: z.coerce.number().min(50).max(500).optional(),
+    socialLinks: z
+      .object({
+        facebook: z.string().trim().url().max(300).optional().or(z.literal("")),
+        instagram: z.string().trim().url().max(300).optional().or(z.literal("")),
+        linkedin: z.string().trim().url().max(300).optional().or(z.literal("")),
+      })
+      .optional(),
   })
   .strict();
 
@@ -67,6 +74,13 @@ export async function PATCH(req: NextRequest) {
   if (dto.bdtPerUsdRate !== undefined) {
     update.bdt_per_usd_rate = dto.bdtPerUsdRate;
     update.fx_updated_at = new Date().toISOString();
+  }
+  if (dto.socialLinks !== undefined) {
+    const cleaned: Record<string, string> = {};
+    if (dto.socialLinks.facebook) cleaned.facebook = dto.socialLinks.facebook;
+    if (dto.socialLinks.instagram) cleaned.instagram = dto.socialLinks.instagram;
+    if (dto.socialLinks.linkedin) cleaned.linkedin = dto.socialLinks.linkedin;
+    update.social_links = cleaned;
   }
 
   const supabase = await createServerSupabase();

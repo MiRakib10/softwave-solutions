@@ -16,9 +16,9 @@ export interface PublicSiteSettings {
   showLiveChatWidget: boolean;
   chatOfflineMessage: string;
   socialLinks: {
-    linkedin?: string;
-    github?: string;
+    facebook?: string;
     instagram?: string;
+    linkedin?: string;
     x?: string;
   };
 }
@@ -94,9 +94,9 @@ const DEFAULT_SETTINGS: PublicSiteSettings = {
   chatOfflineMessage:
     "We are offline right now. Leave a message and our engineers will email you back.",
   socialLinks: {
-    linkedin: "https://linkedin.com/company/softwavesolution",
-    github: "https://github.com/softwavesolution",
-    instagram: "https://instagram.com/softwavesolution",
+    facebook: "https://facebook.com/softwavesolutions",
+    instagram: "https://instagram.com/softwavesolutions",
+    linkedin: "https://linkedin.com/company/softwavesolutions",
   },
 };
 
