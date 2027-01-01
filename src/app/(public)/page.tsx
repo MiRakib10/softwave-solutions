@@ -1,15 +1,17 @@
 import {
   getPublicSiteSettings,
   getPublishedCaseStudies,
+  getPublishedIndustries,
   getPublishedServices,
 } from "@/lib/services/public-data";
 import { HomeInteractive } from "@/components/public/HomeInteractive";
 
 export default async function HomePage() {
-  const [settings, services, caseStudies] = await Promise.all([
+  const [settings, services, caseStudies, industries] = await Promise.all([
     getPublicSiteSettings(),
     getPublishedServices(),
     getPublishedCaseStudies(),
+    getPublishedIndustries(),
   ]);
 
   const orgJsonLd = {
@@ -27,7 +29,12 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
       />
-      <HomeInteractive settings={settings} services={services} caseStudies={caseStudies} />
+      <HomeInteractive
+        settings={settings}
+        services={services}
+        caseStudies={caseStudies}
+        industries={industries}
+      />
     </>
   );
 }

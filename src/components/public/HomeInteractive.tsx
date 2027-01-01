@@ -21,12 +21,14 @@ import {
 import { CATEGORY_LABELS, type CaseCategory, type EngagementModel } from "@/lib/db/constants";
 import type {
   PublicCaseStudy,
+  PublicIndustry,
   PublicService,
   PublicSiteSettings,
 } from "@/lib/services/public-data";
 import { readStoredUtm } from "./UTMProvider";
 import { SoftwaveWaveCanvas } from "./SoftwaveWaveCanvas";
 import { SoftwaveHeroStage } from "./SoftwaveHeroStage";
+import { IndustriesShowcase } from "./IndustriesShowcase";
 
 const TIME_SLOTS = [
   "10:00 AM BST",
@@ -77,10 +79,12 @@ export function HomeInteractive({
   settings,
   services,
   caseStudies,
+  industries = [],
 }: {
   settings: PublicSiteSettings;
   services: PublicService[];
   caseStudies: PublicCaseStudy[];
+  industries?: PublicIndustry[];
 }) {
   const [activeCategory, setActiveCategory] = useState<"ALL" | CaseCategory>("ALL");
   const [selectedServiceModal, setSelectedServiceModal] = useState<PublicService | null>(null);
@@ -361,6 +365,19 @@ export function HomeInteractive({
           </div>
         </div>
       </section>
+
+      {/* 2.5. INDUSTRIES WE SERVE (ADMIN-MANAGED SPLIT SHOWCASE) */}
+      <IndustriesShowcase
+        industries={industries}
+        onDiscussIndustry={(industryName) => {
+          setBookBrief((prev) =>
+            prev.trim()
+              ? prev
+              : `Interested in building a custom ${industryName} solution with Softwave Solutions.`
+          );
+          jumpToBooking();
+        }}
+      />
 
       {/* 3. ENGAGEMENT MODELS / WHY SOFTWAVE */}
       <section id="about" className="border-b border-subtle py-20 sm:py-28">

@@ -109,6 +109,18 @@ export interface PublicTeamMember {
   sortOrder: number;
 }
 
+export interface PublicIndustry {
+  id: string;
+  name: string;
+  subtitle: string;
+  categoryLabel: string;
+  description: string;
+  features: string[];
+  iconKey: string;
+  accentColor: string;
+  sortOrder: number;
+}
+
 export const DEFAULT_ABOUT_CONTENT: PublicAboutContent = {
   badge: "About Softwave Solutions • Global Software & AI Studio",
   headline: "Engineering world-class software & AI systems that drive your business forward.",
@@ -389,4 +401,36 @@ export const getPublishedTeamMembers = unstable_cache(
   },
   ["published-team-members-supabase"],
   { tags: ["team"], revalidate: 300 }
+);
+
+export const getPublishedIndustries = unstable_cache(
+  async (): Promise<PublicIndustry[]> => {
+    const supabase = createPublicSupabase();
+    if (!supabase) return [];
+    try {
+      const { data } = await supabase
+        .from("industries")
+        .select("*")
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+
+      if (!data) return [];
+      return data.map((d) => ({
+        id: d.id,
+        name: d.name,
+        subtitle: d.subtitle,
+        categoryLabel: d.category_label,
+        description: d.description,
+        features: d.features ?? [],
+        iconKey: d.icon_key || "layers",
+        accentColor: d.accent_color || "teal",
+        sortOrder: Number(d.sort_order ?? 0),
+      }));
+    } catch {
+      return [];
+    }
+  },
+  ["published-industries-supabase"],
+  { tags: ["industries"], revalidate: 300 }
 );

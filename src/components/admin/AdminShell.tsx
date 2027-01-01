@@ -13,6 +13,7 @@ import {
   Copy,
   Download,
   FolderKanban,
+  Globe,
   GraduationCap,
   ImagePlus,
   LayoutDashboard,
@@ -39,6 +40,7 @@ interface AdminShellProps {
     jobsCount: number;
     teamCount: number;
     servicesCount: number;
+    industriesCount: number;
   };
   signOutAction: () => Promise<void>;
   children: React.ReactNode;
@@ -105,6 +107,13 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
       show: true,
       badge: badges.servicesCount,
     },
+    {
+      href: "/admin/industries",
+      label: "Industries",
+      icon: Globe,
+      show: true,
+      badge: badges.industriesCount,
+    },
     { href: "/admin/settings", label: "Site Settings", icon: Settings, show: canSeeLeads, badge: 0 },
   ].filter((item) => item.show);
 
@@ -136,6 +145,13 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
       hint: "/admin/services?new=1",
       icon: Briefcase,
       run: () => router.push("/admin/services?new=1"),
+    },
+    {
+      id: "new-industry",
+      label: "Add Industry We Serve",
+      hint: "/admin/industries?new=1",
+      icon: Globe,
+      run: () => router.push("/admin/industries?new=1"),
     },
     ...navItems.map((item) => ({
       id: `nav-${item.href}`,

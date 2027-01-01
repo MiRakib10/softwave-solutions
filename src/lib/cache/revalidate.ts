@@ -36,3 +36,8 @@ export function revalidateTeam(): void {
   revalidatePath("/about");
   revalidatePath("/sitemap.xml");
 }
+
+export function revalidateIndustries(): void {
+  revalidateTag("industries");
+  revalidatePath("/");
+}
