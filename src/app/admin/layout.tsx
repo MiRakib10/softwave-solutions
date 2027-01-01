@@ -13,16 +13,24 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const supabase = await createServerSupabase();
   const canSeeLeads = admin.role === "OWNER" || admin.role === "ADMIN";
 
-  const [newLeadsRes, workRes, jobsRes, teamRes, servicesRes, industriesRes] = await Promise.all([
-    canSeeLeads
-      ? supabase.from("leads").select("*", { count: "exact", head: true }).eq("stage", "NEW")
-      : Promise.resolve({ count: 0 }),
-    supabase.from("case_studies").select("*", { count: "exact", head: true }),
-    supabase.from("job_postings").select("*", { count: "exact", head: true }).eq("status", "PUBLISHED"),
-    supabase.from("team_members").select("*", { count: "exact", head: true }),
-    supabase.from("services").select("*", { count: "exact", head: true }).eq("is_published", true),
-    supabase.from("industries").select("*", { count: "exact", head: true }).eq("is_published", true),
-  ]);
+  const [newLeadsRes, workRes, jobsRes, teamRes, servicesRes, industriesRes, faqsRes] =
+    await Promise.all([
+      canSeeLeads
+        ? supabase.from("leads").select("*", { count: "exact", head: true }).eq("stage", "NEW")
+        : Promise.resolve({ count: 0 }),
+      supabase.from("case_studies").select("*", { count: "exact", head: true }),
+      supabase
+        .from("job_postings")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "PUBLISHED"),
+      supabase.from("team_members").select("*", { count: "exact", head: true }),
+      supabase.from("services").select("*", { count: "exact", head: true }).eq("is_published", true),
+      supabase
+        .from("industries")
+        .select("*", { count: "exact", head: true })
+        .eq("is_published", true),
+      supabase.from("faqs").select("*", { count: "exact", head: true }).eq("is_published", true),
+    ]);
 
   async function signOutAction() {
     "use server";
@@ -41,6 +49,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         teamCount: teamRes.count || 0,
         servicesCount: servicesRes.count || 0,
         industriesCount: industriesRes.count || 0,
+        faqsCount: faqsRes.count || 0,
       }}
       signOutAction={signOutAction}
     >

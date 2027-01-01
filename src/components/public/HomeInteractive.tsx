@@ -21,6 +21,7 @@ import {
 import { CATEGORY_LABELS, type CaseCategory, type EngagementModel } from "@/lib/db/constants";
 import type {
   PublicCaseStudy,
+  PublicFaq,
   PublicIndustry,
   PublicService,
   PublicSiteSettings,
@@ -29,6 +30,7 @@ import { readStoredUtm } from "./UTMProvider";
 import { SoftwaveWaveCanvas } from "./SoftwaveWaveCanvas";
 import { SoftwaveHeroStage } from "./SoftwaveHeroStage";
 import { IndustriesShowcase } from "./IndustriesShowcase";
+import { FaqSection } from "./FaqSection";
 
 const TIME_SLOTS = [
   "10:00 AM BST",
@@ -80,11 +82,13 @@ export function HomeInteractive({
   services,
   caseStudies,
   industries = [],
+  faqs = [],
 }: {
   settings: PublicSiteSettings;
   services: PublicService[];
   caseStudies: PublicCaseStudy[];
   industries?: PublicIndustry[];
+  faqs?: PublicFaq[];
 }) {
   const [activeCategory, setActiveCategory] = useState<"ALL" | CaseCategory>("ALL");
   const [selectedServiceModal, setSelectedServiceModal] = useState<PublicService | null>(null);
@@ -639,6 +643,9 @@ export function HomeInteractive({
           </div>
         </div>
       </section>
+
+      {/* 4.5. FREQUENTLY ASKED QUESTIONS (ADMIN-MANAGED) */}
+      <FaqSection faqs={faqs} onAskQuestion={() => jumpToBooking()} />
 
       {/* 5. CLIENT APPOINTMENT BOOKING SECTION (LIVE SUPABASE PERSISTENCE) */}
       <section id="book" className="relative border-b border-subtle py-20 sm:py-28">

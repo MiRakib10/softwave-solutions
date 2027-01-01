@@ -121,6 +121,13 @@ export interface PublicIndustry {
   sortOrder: number;
 }
 
+export interface PublicFaq {
+  id: string;
+  question: string;
+  answer: string;
+  sortOrder: number;
+}
+
 export const DEFAULT_ABOUT_CONTENT: PublicAboutContent = {
   badge: "About Softwave Solutions • Global Software & AI Studio",
   headline: "Engineering world-class software & AI systems that drive your business forward.",
@@ -433,4 +440,31 @@ export const getPublishedIndustries = unstable_cache(
   },
   ["published-industries-supabase"],
   { tags: ["industries"], revalidate: 300 }
+);
+
+export const getPublishedFaqs = unstable_cache(
+  async (): Promise<PublicFaq[]> => {
+    const supabase = createPublicSupabase();
+    if (!supabase) return [];
+    try {
+      const { data } = await supabase
+        .from("faqs")
+        .select("*")
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+
+      if (!data) return [];
+      return data.map((d) => ({
+        id: d.id,
+        question: d.question,
+        answer: d.answer,
+        sortOrder: Number(d.sort_order ?? 0),
+      }));
+    } catch {
+      return [];
+    }
+  },
+  ["published-faqs-supabase"],
+  { tags: ["faqs"], revalidate: 300 }
 );

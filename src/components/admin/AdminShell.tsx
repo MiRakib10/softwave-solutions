@@ -15,6 +15,7 @@ import {
   FolderKanban,
   Globe,
   GraduationCap,
+  HelpCircle,
   ImagePlus,
   LayoutDashboard,
   LogOut,
@@ -41,6 +42,7 @@ interface AdminShellProps {
     teamCount: number;
     servicesCount: number;
     industriesCount: number;
+    faqsCount: number;
   };
   signOutAction: () => Promise<void>;
   children: React.ReactNode;
@@ -114,6 +116,13 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
       show: true,
       badge: badges.industriesCount,
     },
+    {
+      href: "/admin/faqs",
+      label: "FAQs",
+      icon: HelpCircle,
+      show: true,
+      badge: badges.faqsCount,
+    },
     { href: "/admin/settings", label: "Site Settings", icon: Settings, show: canSeeLeads, badge: 0 },
   ].filter((item) => item.show);
 
@@ -152,6 +161,13 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
       hint: "/admin/industries?new=1",
       icon: Globe,
       run: () => router.push("/admin/industries?new=1"),
+    },
+    {
+      id: "new-faq",
+      label: "Add New FAQ",
+      hint: "/admin/faqs?new=1",
+      icon: HelpCircle,
+      run: () => router.push("/admin/faqs?new=1"),
     },
     ...navItems.map((item) => ({
       id: `nav-${item.href}`,

@@ -41,3 +41,8 @@ export function revalidateIndustries(): void {
   revalidateTag("industries");
   revalidatePath("/");
 }
+
+export function revalidateFaqs(): void {
+  revalidateTag("faqs");
+  revalidatePath("/");
+}
