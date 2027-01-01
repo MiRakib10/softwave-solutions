@@ -29,3 +29,9 @@ export function revalidateCareers(): void {
   revalidatePath("/careers");
   revalidatePath("/sitemap.xml");
 }
+
+export function revalidateTeam(): void {
+  revalidateTag("team");
+  revalidatePath("/about");
+  revalidatePath("/sitemap.xml");
+}

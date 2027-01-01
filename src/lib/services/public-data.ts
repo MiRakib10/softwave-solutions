@@ -79,6 +79,18 @@ export interface PublicJobPosting {
   publishedAt?: string;
 }
 
+export interface PublicTeamMember {
+  id: string;
+  name: string;
+  role: string;
+  department: string;
+  bio: string;
+  photoUrl?: string;
+  linkedinUrl?: string;
+  email?: string;
+  sortOrder: number;
+}
+
 const DEFAULT_SETTINGS: PublicSiteSettings = {
   companyName: "Softwave Solutions",
   availabilityBadge: "Accepting Q1 2027 Projects",
@@ -245,4 +257,36 @@ export const getPublishedJobs = unstable_cache(
   },
   ["published-jobs-supabase"],
   { tags: ["careers"], revalidate: 300 }
+);
+
+export const getPublishedTeamMembers = unstable_cache(
+  async (): Promise<PublicTeamMember[]> => {
+    const supabase = createPublicSupabase();
+    if (!supabase) return [];
+    try {
+      const { data } = await supabase
+        .from("team_members")
+        .select("*")
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+
+      if (!data) return [];
+      return data.map((d) => ({
+        id: d.id,
+        name: d.name,
+        role: d.role,
+        department: d.department || "Engineering",
+        bio: d.bio || "",
+        photoUrl: d.photo_url ?? undefined,
+        linkedinUrl: d.linkedin_url ?? undefined,
+        email: d.email ?? undefined,
+        sortOrder: Number(d.sort_order ?? 0),
+      }));
+    } catch {
+      return [];
+    }
+  },
+  ["published-team-members-supabase"],
+  { tags: ["team"], revalidate: 300 }
 );

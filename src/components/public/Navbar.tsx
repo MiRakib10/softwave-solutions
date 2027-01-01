@@ -132,6 +132,7 @@ export function Navbar({ companyName }: { companyName: string }) {
   const restWords = (parts.slice(1).join(" ") || "SOLUTIONS").toUpperCase();
 
   const navLinks = [
+    { href: "/about", label: "About" },
     { href: "/#services", label: "Services" },
     { href: "/#about", label: "Engagement" },
     { href: "/#work", label: "Work" },

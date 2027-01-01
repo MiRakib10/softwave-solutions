@@ -22,6 +22,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -36,6 +37,7 @@ interface AdminShellProps {
     newLeads: number;
     workCount: number;
     jobsCount: number;
+    teamCount: number;
   };
   signOutAction: () => Promise<void>;
   children: React.ReactNode;
@@ -88,6 +90,13 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
       show: true,
       badge: badges.jobsCount,
     },
+    {
+      href: "/admin/team",
+      label: "Team Members",
+      icon: UserRound,
+      show: true,
+      badge: badges.teamCount,
+    },
     { href: "/admin/services", label: "Services CMS", icon: Briefcase, show: true, badge: 0 },
     { href: "/admin/settings", label: "Site Settings", icon: Settings, show: canSeeLeads, badge: 0 },
   ].filter((item) => item.show);
@@ -106,6 +115,13 @@ export function AdminShell({ admin, badges, signOutAction, children }: AdminShel
       hint: "/admin/careers?new=1",
       icon: GraduationCap,
       run: () => router.push("/admin/careers?new=1"),
+    },
+    {
+      id: "new-team",
+      label: "Add Team Member",
+      hint: "/admin/team?new=1",
+      icon: UserRound,
+      run: () => router.push("/admin/team?new=1"),
     },
     ...navItems.map((item) => ({
       id: `nav-${item.href}`,
