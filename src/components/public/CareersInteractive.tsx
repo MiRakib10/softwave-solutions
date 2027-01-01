@@ -131,14 +131,18 @@ export function CareersInteractive({
       {/* Header */}
       <div className="max-w-3xl">
         <div className="surface-card mb-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-xs">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#18E0C0] opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#18E0C0]" />
-          </span>
+          {jobs.length > 0 ? (
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#18E0C0] opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#18E0C0]" />
+            </span>
+          ) : (
+            <span className="h-2 w-2 rounded-full bg-muted/60" />
+          )}
           <span className="text-muted">
             {jobs.length > 0
               ? `${jobs.length} Open Position${jobs.length === 1 ? "" : "s"} • Dhaka & Remote`
-              : "Talent Network Open • Dhaka & Remote"}
+              : "Currently No Open Positions • Check Back Soon"}
           </span>
         </div>
 
@@ -191,20 +195,26 @@ export function CareersInteractive({
 
       {/* Open Roles Grid */}
       {filtered.length === 0 ? (
-        <div className="surface-card mt-12 rounded-3xl p-10 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#18E0C0]/12 text-[#18E0C0]">
+        <div className="surface-card mt-12 rounded-3xl p-10 text-center sm:p-14">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#18E0C0]/12 text-[#18E0C0]">
             <Briefcase className="h-6 w-6" />
           </div>
-          <h2 className="font-display text-2xl font-bold">No open listings right now</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-            We&apos;re always excited to meet sharp engineers, AI builders, and digital marketers.
-            Send your CV and GitHub/portfolio anytime.
+          <p className="font-mono text-xs tracking-[0.2em] text-[#18E0C0] uppercase">
+            // Hiring Status
+          </p>
+          <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+            Currently No Job Openings Available
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
+            We don&apos;t have any open positions at the moment. Please check back later for new
+            opportunities—or drop us an email with your CV so we can reach out when a matching role
+            opens.
           </p>
           <a
             href={`mailto:${contactEmail}?subject=${encodeURIComponent("General Application — Softwave Solutions")}`}
-            className="btn-accent mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
+            className="btn-accent mt-7 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
           >
-            <Mail className="h-4 w-4" /> Send General Application
+            <Mail className="h-4 w-4" /> Email Your CV ({contactEmail})
           </a>
         </div>
       ) : (
@@ -267,27 +277,29 @@ export function CareersInteractive({
         </div>
       )}
 
-      {/* Open Talent Pool Banner */}
-      <div className="surface-card mt-14 flex flex-col items-start justify-between gap-6 rounded-3xl p-7 sm:flex-row sm:items-center sm:p-9">
-        <div>
-          <span className="font-mono text-xs tracking-widest text-[#18E0C0] uppercase">
-            // Don&apos;t see your exact role?
-          </span>
-          <h3 className="mt-2 font-display text-2xl font-bold">
-            Pitch us what you&apos;d love to build.
-          </h3>
-          <p className="mt-1.5 max-w-xl text-sm text-muted">
-            We hire exceptional builders across engineering, ML/AI, UI/UX, and growth even outside
-            listed openings.
-          </p>
+      {/* Open Talent Pool Banner (only shown when active openings are listed) */}
+      {jobs.length > 0 && (
+        <div className="surface-card mt-14 flex flex-col items-start justify-between gap-6 rounded-3xl p-7 sm:flex-row sm:items-center sm:p-9">
+          <div>
+            <span className="font-mono text-xs tracking-widest text-[#18E0C0] uppercase">
+              // Don&apos;t see your exact role?
+            </span>
+            <h3 className="mt-2 font-display text-2xl font-bold">
+              Pitch us what you&apos;d love to build.
+            </h3>
+            <p className="mt-1.5 max-w-xl text-sm text-muted">
+              We hire exceptional builders across engineering, ML/AI, UI/UX, and growth even outside
+              listed openings.
+            </p>
+          </div>
+          <a
+            href={`mailto:${contactEmail}?subject=${encodeURIComponent("Open Application — Softwave Solutions")}`}
+            className="surface-card inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold hover:border-[#18E0C0]/60"
+          >
+            <Mail className="h-4 w-4 text-[#18E0C0]" /> {contactEmail}
+          </a>
         </div>
-        <a
-          href={`mailto:${contactEmail}?subject=${encodeURIComponent("Open Application — Softwave Solutions")}`}
-          className="surface-card inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold hover:border-[#18E0C0]/60"
-        >
-          <Mail className="h-4 w-4 text-[#18E0C0]" /> {contactEmail}
-        </a>
-      </div>
+      )}
 
       {/* ROLE DETAIL MODAL */}
       {selectedJob && (
