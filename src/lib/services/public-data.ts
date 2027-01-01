@@ -111,17 +111,17 @@ export interface PublicTeamMember {
 
 export const DEFAULT_ABOUT_CONTENT: PublicAboutContent = {
   badge: "About Softwave Solutions • Global Software & AI Studio",
-  headline: "Engineering world-class software & AI systems for ambitious teams worldwide.",
+  headline: "Engineering world-class software & AI systems that drive your business forward.",
   intro:
-    "Softwave Solutions is an international software engineering and applied AI studio partnering with high-growth startups and global enterprises across North America, Europe, the Middle East, and Asia-Pacific to architect, ship, and scale mission-critical digital products.",
+    "Softwave Solutions is an international software engineering, UI/UX, digital growth, and applied AI studio partnering with ambitious startups and global enterprises worldwide to solve real-world operational challenges, automate workflows, and scale mission-critical digital products.",
   missionTitle:
-    "Empower global organizations with resilient software, applied AI, and measurable digital growth.",
+    "Building innovative software & AI systems that drive your business forward.",
   missionBody:
-    "Our mission is to transform complex business challenges into reliable, scalable digital products. From multi-tenant SaaS platforms, native mobile applications, and cloud-native APIs to Machine Learning, Deep Learning, autonomous Agentic AI workflows, and performance digital marketing—we embed senior engineering excellence and transparent agile delivery into every engagement so our clients move faster and lead their markets worldwide.",
+    "Our mission is to empower global businesses with innovative, scalable software solutions that drive growth, operational efficiency, and lasting digital transformation. From custom SaaS platforms, responsive web and native mobile apps, and cloud-native APIs to Machine Learning, Deep Learning, autonomous Agentic AI workflows, and result-driven digital marketing—we solve real-world operational challenges with senior engineering rigor and transparent agile delivery so our clients maximize visibility, leads, and market leadership worldwide.",
   visionTitle:
-    "Set the global benchmark for borderless software engineering and trusted applied AI.",
+    "Be a trusted global leader bridging complex technology with everyday business growth.",
   visionBody:
-    "Our vision is to become the premier international technology partner for forward-thinking companies around the world—recognized for architectural precision, human-centered design, responsible AI innovation, and enduring engineering partnerships that power the next generation of digital businesses across every continent.",
+    "Our vision is to set the global benchmark for borderless software engineering, applied AI, and digital transformation—empowering startups and enterprises across every continent to scale smoothly through modern, user-friendly, high-performance digital tools. We strive to be recognized worldwide for architectural precision, human-centered UI/UX design, responsible AI innovation, and long-term engineering partnerships.",
   values: [
     {
       id: "val-1",
@@ -158,6 +158,24 @@ export const DEFAULT_ABOUT_CONTENT: PublicAboutContent = {
       title: "Continuous Evolution",
       description:
         "Technology shifts fast. Our studio constantly benchmarks modern frameworks, cloud patterns, and AI tooling to keep clients ahead.",
+    },
+    {
+      id: "val-7",
+      title: "Innovation & Excellence",
+      description:
+        "Leveraging modern frameworks, cloud platforms, and next-gen AI stacks to engineer scalable, future-proof digital products.",
+    },
+    {
+      id: "val-8",
+      title: "Client-Centric Collaboration",
+      description:
+        "Working closely with every client as an extension of their team through tailored agile workflows aligned to unique business goals.",
+    },
+    {
+      id: "val-9",
+      title: "Data-Driven Reliability & Support",
+      description:
+        "Merging strategic analytics, robust security architecture, and dedicated post-launch maintenance to guarantee measurable, long-term growth.",
     },
   ],
 };

@@ -7,12 +7,14 @@ import {
   Cpu,
   Eye,
   HeartHandshake,
+  Lightbulb,
   Linkedin,
   Mail,
   Rocket,
   ShieldCheck,
   Sparkles,
   Target,
+  TrendingUp,
   Users,
   Zap,
 } from "lucide-react";
@@ -27,7 +29,17 @@ export const metadata: Metadata = {
     "Discover Softwave Solutions' Mission, Vision, Core Values, and Team powering SaaS, Mobile, AI & Agentic Systems, and Digital Growth.",
 };
 
-const VALUE_ICONS = [ShieldCheck, Cpu, HeartHandshake, Zap, Rocket, Sparkles];
+const VALUE_ICONS = [
+  ShieldCheck,
+  Cpu,
+  HeartHandshake,
+  Zap,
+  Rocket,
+  Sparkles,
+  Lightbulb,
+  Users,
+  TrendingUp,
+];
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
